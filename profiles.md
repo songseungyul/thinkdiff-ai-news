@@ -354,7 +354,8 @@ Tool arguments:
   original event date.
 - Each item gets at most one history search, shared across output languages.
   It returns at most three candidates, each with a dated title, original URL,
-  archive filename, and up to 500 characters of the main summary.
+  archive filename, and up to 500 characters of the main summary. For profiles
+  without a `primary` block, such as `tech-blog`, the blocks' text is used instead.
 - Earlier stories published as a headline only, because the article could not be
   read, are never returned.
 - Results exclude the current URL and collapse repeated links, including
