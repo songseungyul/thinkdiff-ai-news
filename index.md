@@ -6,6 +6,9 @@ is_home: true
 
 {% assign ko_posts = site.posts | where: "lang", "ko" %}
 {% assign latest = ko_posts | first %}
+{% assign finance_anchor = 'id="item-finance-news-1"' %}
+{% assign has_finance = false %}
+{% if latest.content contains finance_anchor %}{% assign has_finance = true %}{% endif %}
 
 <section class="home-masthead">
   <div class="home-intro-row">
@@ -64,14 +67,14 @@ is_home: true
       <span class="domain-sources">LWN · Krebs · Brendan Gregg</span>
     </a>
 
-    <a class="domain-tile" href="{% if latest %}{{ latest.url | relative_url }}#item-finance-news-1{% else %}#archive{% endif %}">
+    <a class="domain-tile" href="{% if has_finance %}{{ latest.url | relative_url }}#item-finance-news-1{% else %}#archive{% endif %}">
       <div class="domain-tile-top">
         <span class="domain-icon" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
         </span>
       </div>
       <span class="domain-name">금융 · 빅테크</span>
-      <span class="domain-sources">CNBC Finance</span>
+      <span class="domain-sources">{% if has_finance or latest == nil %}CNBC Finance{% else %}최신 브리핑에 선정된 기사 없음{% endif %}</span>
     </a>
   </div>
 </section>

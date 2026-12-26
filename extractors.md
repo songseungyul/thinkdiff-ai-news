@@ -156,3 +156,9 @@ Each extracted entry is one Extract API page read. A page that gives no text is 
 5. Export it from `src/extractors/__init__.py`.
 6. Add a `case MyExtractorConfig()` branch in `_build()` in `src/extractors/registry.py`.
 7. Add a default entry to `_DEFAULTS` in `src/extractors/registry.py`.
+
+## Google News links
+
+Google News RSS entries contain only a headline and link to an intermediate page. No setting is needed: after selection, Horizon looks up the publisher's URL for the chosen stories and extracts the article with `trafilatura`. For YouTube results it reads the uploader's description instead. Do not set `content_extractor` on a Google News feed; it would only fetch the intermediate page.
+
+A story whose article cannot be read is published as its headline with a note, without an AI summary, because summarizing a headline alone invites invented details. The lookup relies on an undocumented, rate-limited Google endpoint. Horizon stops looking up articles for the rest of the run once Google answers 429. If no article is ever read, that endpoint has probably changed.
