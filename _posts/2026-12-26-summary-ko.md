@@ -12,16 +12,16 @@ lang: ko
 
 **의료 AI · 헬스케어**
 1. [식약처, 알츠하이머병 치료제 '키썬라' 국내 허가 승인](#item-medical-ai-1) ⭐️ 9.0/10
-2. [정부의 비급여 진료비 초과분 환수 조치에 대한 의료계 반발](#item-medical-ai-2) ⭐️ 9.0/10
-3. [병리영상 선별 AI 도입을 통한 위암 진단 누락 96% 감소](#item-medical-ai-3) ⭐️ 8.0/10
-4. [심평원, AI 전환\(AX\) 혁신본부 신설 및 조직 개편 단행](#item-medical-ai-4) ⭐️ 8.0/10
+2. [비급여 가격 기준·초과액 반환 법안 발의에 의료계 강력 반발](#item-medical-ai-2) ⭐️ 9.0/10
+3. [위암 병리영상 선별 AI, 기존 AI 대비 암 누락 96% 감소](#item-medical-ai-3) ⭐️ 8.0/10
+4. [심평원, AX혁신실을 'AX혁신본부'로 승격하는 직제 개편 단행](#item-medical-ai-4) ⭐️ 8.0/10
 5. [가돌리늄 투여량 60% 절감한 MRI 조영제 '앰벨비스트' 국내 허가](#item-medical-ai-5) ⭐️ 7.0/10
 
 **AI 활용 · 바이브코딩**
-1. [터미널 기반 개발을 위한 Claude Code 활용 가이드](#item-ai-practical-1) ⭐️ 8.0/10
-2. [Claude Code를 활용한 원클릭 와이파이 진단 자동화](#item-ai-practical-2) ⭐️ 8.0/10
-3. [Claude Code를 활용한 업종별 진단 테스트 제작 가이드](#item-ai-practical-3) ⭐️ 8.0/10
-4. [AI 기반 게임 기획 및 밸런싱 5단계 워크플로우](#item-ai-practical-4) ⭐️ 8.0/10
+1. [클로드 코드 팀의 새 사용법에서 고른 핵심 네 가지](#item-ai-practical-1) ⭐️ 8.0/10
+2. [클로드 코드 와이파이 점검 — 부탁 한 줄에 4분 42초, 속도·신호·연결 기기 5대까지](#item-ai-practical-2) ⭐️ 8.0/10
+3. [클로드 코드로 업종별 진단 테스트 만들기 풀 가이드](#item-ai-practical-3) ⭐️ 8.0/10
+4. [AI로 게임기획서부터 밸런스까지? 실전 5단계 워크플로우](#item-ai-practical-4) ⭐️ 8.0/10
 
 **Technology News**
 1. [vLLM v0.36.0 출시: FP8-KV 어텐션 및 하드웨어 지원 확대](#item-tech-news-1) ⭐️ 8.0/10
@@ -52,45 +52,45 @@ rss · 청년의사 \(산업\) · Dec 25, 06:36
 ---
 
 <a id="item-medical-ai-2"></a>
-### [정부의 비급여 진료비 초과분 환수 조치에 대한 의료계 반발](https://news.google.com/rss/articles/CBMiaEFVX3lxTE9yWjhCOWg2LW9yQXhuTWdxQkhFdFJhY2hxTDlvc19UZEYwT3ZNckI4UDFSRWg4YXVmUzBhVEx1OHpoYTVVZzNwR0VSSExMVzF0a0NNNjVDSzJNalpnNURVc0RBSHFJVXpD?oc=5) ⭐️ 9.0/10
+### [비급여 가격 기준·초과액 반환 법안 발의에 의료계 강력 반발](https://www.dailymedi.com/news/news_view.php?wr_id=944062) ⭐️ 9.0/10
 
-정부가 비급여 진료비 중 초과로 청구된 금액에 대해 환수 조치를 시행함에 따라 의료계가 강력하게 반발하고 있습니다. 이번 조치는 비급여 항목의 관리 감독을 강화하려는 정부의 의도이나, 의료 현장에서는 과도한 행정 부담과 수익성 저하를 우려하는 목소리가 높습니다.
+정부가 비급여 의료행위의 가격 기준과 약제·치료재료 상한금액을 정하고, 기준을 넘는 금액은 반환하도록 의무화하는 '국민건강보험법 일부개정법률안'을 국회 보건복지위원회 소병훈 의원이 대표발의했습니다. 대한의사협회, 대한개원의협의회, 대한피부과의사회는 24일 이를 '전면적 비급여 통제법안'으로 규정하고 즉각 철회를 촉구했습니다. 현재 시행 중인 제도가 아니라 발의된 법안입니다.
 
 rss · 데일리메디 \(AI·스마트병원\) · Dec 25, 21:30
 
-**「비급여 관리 및 정책적 맥락」** 비급여 진료비는 건강보험 수가 체계에서 제외되는 항목으로, 병원의 자율성이 높으나 정부의 관리 범위가 점차 확대되는 추세입니다. 특히 상급종합병원 및 대학병원의 경우 비급여 비중이 높아 정책 변화에 따른 재무적 영향이 매우 큽니다.
+**「의료계가 문제 삼는 쟁점」** 의협은 건강보험 재정이 투입되지 않는 예방접종과 본인 희망 건강검진까지 가격 통제 대상에 포함된 점, 가격 산정 원칙과 이의신청 절차 없이 공포 후 6개월 만에 시행하려는 점을 비판했습니다. 의협은 입법이 강행되면 요양기관 당연지정제 폐지 요구와 헌법소원 등 법적 대응에 나서겠다고 밝혔습니다.
 
-**「병원 행정 및 재무 관리 영향」** 대학병원은 비급여 청구 데이터에 대한 정밀한 모니터링과 내부 감사 프로세스를 강화해야 하며, 환수 리스크를 최소화하기 위한 표준화된 청구 가이드라인 수립이 필요합니다.
+**「병원이 지켜볼 점」** 법안이 통과되면 비급여 가격 책정과 기준 초과 금액의 반환 절차에 직접 영향을 줄 수 있으므로, 국회 심의 경과를 확인할 필요가 있습니다.
 
 **Tags**: `#Clinical Policy`, `#Hospital Administration`, `#Healthcare Policy`
 
 ---
 
 <a id="item-medical-ai-3"></a>
-### [병리영상 선별 AI 도입을 통한 위암 진단 누락 96% 감소](https://news.google.com/rss/articles/CBMiaEFVX3lxTE1wNThDUzZvUzhRRVpMOXJNRVZ1SWZibk9FVVFkc0t6LVVBWDBoZnNvSHV6NUpuX1h2TzdVNGo0N0R2dklGVXpXRlQ2VmtjZVNHQkJObk50MWVBU2VoQVFIV1lLOXd2UVZX?oc=5) ⭐️ 8.0/10
+### [위암 병리영상 선별 AI, 기존 AI 대비 암 누락 96% 감소](https://www.dailymedi.com/news/news_view.php?wr_id=944001) ⭐️ 8.0/10
 
-병리영상 선별 AI 기술을 적용한 결과, 기존 방식 대비 위암 진단 누락 사례가 96% 감소한 것으로 나타났습니다. 이는 AI가 병리 조직 검사 과정에서 의사의 진단을 보조하여 진단 정확도를 유의미하게 개선했음을 시사합니다.
+한림대춘천성심병원 최윤호 연구교수팀이 암 가능성이 낮은 위 생검 병리영상을 사전에 선별하는 AI 기술을 개발했습니다. 기존 AI와 같은 비율로 암이 없는 영상을 선별하면서도, 위암 영상 1,000장당 암 누락 건수는 평균 4.41장에서 0.15장으로 약 96% 줄었습니다. 이 연구는 국제의료인공지능심포지엄\(ISMAI 2026\)에서 우수초록상 금상을 받았습니다.
 
 rss · 데일리메디 \(AI·스마트병원\) · Dec 25, 21:32
 
-**「진단 정확도 및 업무 효율성」** 병리과 검체 분석은 고도의 전문성을 요구하며, 대량의 슬라이드 검토 과정에서 미세한 병변을 놓칠 위험이 존재합니다. AI 기반 선별 기술은 상급종합병원의 진단 워크플로우에서 진단 정확성을 높이고 판독 효율성을 개선하는 핵심 기술로 주목받고 있습니다.
+**「병리 판독 부담」** 2021년 'Clinical Cancer Research'에 실린 연구에서는 5개월간 분석한 위 생검 검체 7,440건 중 위암이 64건\(0.9%\)이었습니다. 그럼에도 미세한 병변을 놓치지 않으려면 모든 검체를 면밀히 판독해야 해 병리의사의 부담이 큽니다.
 
-**「진단 워크플로우 최적화」** 대학병원 병리과 및 영상의학과에서는 AI 선별 도구를 도입하여 판독 우선순위를 재설정하고, 고위험 병변에 대한 집중 검토를 강화하는 방식으로 진단 워크플로우를 재설계할 수 있습니다.
+**「아직 남은 검증」** 이번 수치는 연구 단계의 성능 평가 결과입니다. 연구팀은 한림대의료원 내 임상 실증을 통해 실제 판독시간 단축 효과와 진단 안전성을 검증할 계획입니다.
 
 **Tags**: `#Medical AI`, `#Digital Health`, `#Diagnostics`, `#Hospital IT`
 
 ---
 
 <a id="item-medical-ai-4"></a>
-### [심평원, AI 전환\(AX\) 혁신본부 신설 및 조직 개편 단행](https://news.google.com/rss/articles/CBMiaEFVX3lxTFBPNTJpNEJ2SVFGRy1nalBWcG1LYUZvOWs3cTREWkpxdWQ3V0gxS1RaVVoxcTNDMlI0bXEtRjVsZlhEbHFnWTJsSks3WkhuQ1RvWEZuRHFpcnlYSVZVTGZHcDVUbFhRMU1F?oc=5) ⭐️ 8.0/10
+### [심평원, AX혁신실을 'AX혁신본부'로 승격하는 직제 개편 단행](https://www.dailymedi.com/news/news_view.php?wr_id=944075) ⭐️ 8.0/10
 
-건강보험심사평가원\(심평원\)이 디지털 헬스케어 통합 및 AI 기술 도입을 전담할 'AX\(AI Transformation\) 혁신본부'를 신설하며 조직 개편을 단행했습니다. 이번 개편은 보건의료 데이터와 AI 기술을 결합하여 건강보험 심사 및 평가 시스템에 AI를 본격적으로 이식하기 위한 전략적 조치입니다.
+건강보험심사평가원이 기존 AX혁신실을 'AX혁신본부'로 승격하는 직제 개편과 인사를 단행했습니다. 본부 산하에는 중장기 AX 계획을 총괄하는 'AX혁신단'과, AI를 활용하되 사람이 최종 판단하는 심사 전환을 맡는 'AI심사평가전환단'을 둡니다. 개발과 검증이 끝난 AI 항목은 즉시 심사에 적용됩니다.
 
 rss · 데일리메디 \(AI·스마트병원\) · Dec 25, 06:42
 
-**「디지털 헬스케어 정책 변화」** 정부의 디지털 헬스케어 정책 강화에 따라, 심평원은 공공 의료 데이터의 활용성을 높이고 AI 기반의 효율적인 심사 체계를 구축해야 하는 과제에 직면해 있습니다.
+**「함께 바뀌는 조직」** 건강보험혁신센터는 시범사업 총괄 조직으로 재편되고, 심사평가정책연구소에 급여정책연구실이 신설됩니다. 보험수가상임이사 산하에는 공공정책운영실과 약제등재평가실이 새로 생깁니다.
 
-**「대학병원 정책 및 수가 영향」** 심평원의 AI 기반 심사 체계 변화는 대학병원의 AI 기반 진단 및 치료 기술에 대한 건강보험 수가 적용 기준과 심사 가이드라인에 직접적인 영향을 미칠 것으로 예상되므로, 병원 행정 및 정책팀의 모니터링이 필요합니다.
+**「병원이 지켜볼 점」** 검증된 AI 항목이 바로 심사에 적용되고 이후 평가 업무에도 비슷한 협력체계가 구축될 예정이므로, 보험심사 부서는 어떤 항목이 AI 심사 대상이 되는지 확인할 필요가 있습니다.
 
 **Tags**: `#Hospital Policy`, `#Digital Health`, `#Medical AI`, `#Healthcare Administration`
 
@@ -114,60 +114,46 @@ rss · 청년의사 \(산업\) · Dec 25, 06:36
 ## AI 활용 · 바이브코딩
 
 <a id="item-ai-practical-1"></a>
-### [터미널 기반 개발을 위한 Claude Code 활용 가이드](https://news.google.com/rss/articles/CBMiVkFVX3lxTFBlbm1HX2VUajFrTjFnSWpkZFBWWGYtblR3N2YzcGhrNnZGM1oyeUhPN1FwSkUwc0tZS0ZlN2JZZFc0QkltMk1oMjZHMVkwX3lxMTNaOWhB?oc=5) ⭐️ 8.0/10
+### [클로드 코드 팀의 새 사용법에서 고른 핵심 네 가지](https://www.youtube.com/watch?v=fhbhRHfGih4) ⭐️ 8.0/10
 
-Anthropic의 Claude Code를 사용하여 터미널 환경에서 직접적인 코드 수정 및 개발 작업을 수행하는 방법을 설명합니다. 이 튜토리얼은 터미널 기반의 에이전트 워크플로우를 통해 개발 생산성을 높이는 실질적인 사용법을 다룹니다.
+클로드 코드 팀이 새로 정리한 사용법 가운데 네 가지를 골라 실제 화면과 함께 설명하는 영상입니다. CLAUDE.md에 '언제, 왜'를 적고 점검하기, 자동 모드와 샌드박스로 승인 줄이기, 테스트로 결과 확인하기, 노트북을 덮어도 작업 이어 가기를 다룹니다. 이 요약은 영상이 아니라 제작자가 쓴 영상 설명을 바탕으로 했습니다.
 
 rss · YouTube AI · 바이브코딩 · Dec 25, 12:00
 
-**「터미널 기반 에이전트의 부상」** 최근 개발자들 사이에서 'Vibe Coding'과 같은 에이전트 기반 개발 방식이 주목받으면서, IDE를 벗어나 터미널에서 직접 실행되는 Claude Code와 같은 도구가 강력한 대안으로 떠오르고 있습니다.
-
-**「바로 써먹을 활용 포인트」** 터미널에서 Claude Code를 실행하여 복잡한 리팩토링이나 버그 수정 요청을 에이전트에게 맡기고, 개발자는 전체적인 구조와 흐름을 관리하는 에이전트 워크플로우를 구축해 보세요.
+**「바로 써먹을 활용 포인트」** 클로드 코드 입력창에 `/doctor prompt-audit`을 입력하면 CLAUDE.md를 점검할 수 있습니다. 일을 맡길 때는 "코드를 짜기 전에, 완성됐는지 확인할 테스트부터 만들어 줘"라고 요청해 보세요.
 
 **Tags**: `#Vibe Coding`, `#Claude Code`, `#AI Tools`, `#Coding`
 
 ---
 
 <a id="item-ai-practical-2"></a>
-### [Claude Code를 활용한 원클릭 와이파이 진단 자동화](https://news.google.com/rss/articles/CBMiVEFVX3lxTE1wS3AzaWpQUGgxZkZYaERCQlA3WXRId3dlYXRQcnZKVmtodXcybElDbWZDdEl6TWZLUzJYSkF4NC1RbUJkTlJzZmhvTU9Jd3R0eUx0ZA?oc=5) ⭐️ 8.0/10
+### [클로드 코드 와이파이 점검 — 부탁 한 줄에 4분 42초, 속도·신호·연결 기기 5대까지](https://news.google.com/rss/articles/CBMiVEFVX3lxTE1wS3AzaWpQUGgxZkZYaERCQlA3WXRId3dlYXRQcnZKVmtodXcybElDbWZDdEl6TWZLUzJYSkF4NC1RbUJkTlJzZmhvTU9Jd3R0eUx0ZA?oc=5) ⭐️ 8.0/10
 
-Claude Code를 사용하여 단 한 줄의 명령으로 와이파이 속도, 신호 강도, 연결된 기기 수\(최대 5대\)를 확인하는 자동화 워크플로우를 구현했습니다. 이 과정은 에이전트가 스스로 판단하여 복잡한 네트워크 진단 단계를 실행하는 과정을 보여줍니다.
+제목만 확인된 기사입니다. 원문을 읽지 못해 요약하지 않았으니, 자세한 내용은 링크에서 확인해 주세요.
 
 rss · YouTube AI · 바이브코딩 · Dec 25, 07:33
-
-**「에이전틱 코딩의 실용성」** 단순한 코드 생성을 넘어 실제 환경의 시스템 상태를 점검하고 분석하는 에이전트 기술이 주목받고 있습니다. 기존의 수동 명령어 입력 방식보다 훨씬 직관적이고 복잡한 다단계 작업을 한 번에 처리할 수 있다는 점이 핵심입니다.
-
-**「바로 써먹을 활용 포인트」** Claude Code를 실행 중인 터미널에서 '현재 네트워크 상태 점검해줘'와 같이 자연어로 요청하여 시스템 진단 스크립트 실행 및 결과 요약을 자동화하는 워크플로우를 구축해 보세요.
 
 **Tags**: `#Claude Code`, `#Vibe Coding`, `#Agent Skills`, `#AI Tools`
 
 ---
 
 <a id="item-ai-practical-3"></a>
-### [Claude Code를 활용한 업종별 진단 테스트 제작 가이드](https://news.google.com/rss/articles/CBMiVEFVX3lxTE02SHFLOVY5Xy1lUVZwMGFxWVdNbzUxUFdJY2RvTmlURmVNUlM4VDV5UUh1dWZQMmpHcjV1NGhTd2pJNmV6cTFTTkhGUkFXTE5GRU4zNA?oc=5) ⭐️ 8.0/10
+### [클로드 코드로 업종별 진단 테스트 만들기 풀 가이드](https://news.google.com/rss/articles/CBMiVEFVX3lxTE02SHFLOVY5Xy1lUVZwMGFxWVdNbzUxUFdJY2RvTmlURmVNUlM4VDV5UUh1dWZQMmpHcjV1NGhTd2pJNmV6cTFTTkhGUkFXTE5GRU4zNA?oc=5) ⭐️ 8.0/10
 
-Claude Code를 활용하여 특정 업종에 특화된 진단 테스트를 설계하고 배포하는 전체 워크플로우를 다룹니다. 개발 지식이 부족한 마케터도 AI 에이전트와 협업하여 인터랙티브한 진단 도구를 자동화하여 구축할 수 있는 실무적인 가이드를 제공합니다.
+제목만 확인된 기사입니다. 원문을 읽지 못해 요약하지 않았으니, 자세한 내용은 링크에서 확인해 주세요.
 
 rss · YouTube AI · 바이브코딩 · Dec 25, 10:46
-
-**「Vibe Coding과 에이전트 활용의 부상」** 단순한 코드 생성을 넘어, Claude Code와 같은 CLI 기반 에이전트를 사용하여 전체 프로젝트의 구조를 잡고 배포까지 연결하는 'Vibe Coding' 방식이 주목받고 있습니다. 이는 기존의 파편화된 코드 생성 방식보다 훨씬 빠르고 일관된 결과물을 만들어냅니다.
-
-**「실전 활용 포인트」** Claude Code를 실행하여 '특정 업종\(예: 카페, 쇼핑몰\)의 고객 유형을 분류하는 진단 테스트 웹페이지를 만들어줘'라고 요청하고, 에이전트가 제안하는 파일 구조와 로직을 검토하며 반복적으로 수정하며 완성도를 높여보세요.
 
 **Tags**: `#Claude Code`, `#Vibe Coding`, `#AI Tools`, `#Agent Skills`
 
 ---
 
 <a id="item-ai-practical-4"></a>
-### [AI 기반 게임 기획 및 밸런싱 5단계 워크플로우](https://news.google.com/rss/articles/CBMiVkFVX3lxTFBfSXJkNjhvMUszR3BmTTdkUzhXNndDVm9SUTJndC1Ha2xXTjg1UU15My1tdGxMbmZTdXBmYUhsclAwcEV1dmJUOW8tSmFoVHd0cmJ3RkZ3?oc=5) ⭐️ 8.0/10
+### [AI로 게임기획서부터 밸런스까지? 실전 5단계 워크플로우](https://news.google.com/rss/articles/CBMiVkFVX3lxTFBfSXJkNjhvMUszR3BmTTdkUzhXNndDVm9SUTJndC1Ha2xXTjg1UU15My1tdGxMbmZTdXBmYUhsclAwcEV1dmJUOW8tSmFoVHd0cmJ3RkZ3?oc=5) ⭐️ 8.0/10
 
-이 워크플로우는 AI를 활용하여 게임 기획서 작성부터 세부 수치 밸런싱까지 처리하는 실전 5단계 프로세스를 제공합니다. 단순한 아이디어 생성을 넘어 구조화된 기획과 데이터 기반의 밸런싱을 체계적으로 수행하는 방법론을 다룹니다.
+제목만 확인된 기사입니다. 원문을 읽지 못해 요약하지 않았으니, 자세한 내용은 링크에서 확인해 주세요.
 
 rss · YouTube AI · 바이브코딩 · Dec 25, 21:33
-
-**「기획의 구조화와 효율성」** 기존의 AI 활용이 단편적인 아이디어 제안에 그쳤다면, 이 워크플로우는 게임 개발의 복잡한 의사결정 구조를 AI와 협업하여 체계적으로 해결하는 데 초점을 맞춥니다.
-
-**「실전 활용 포인트」** 게임 기획 시 AI에게 단순히 '재미있는 게임 만들어줘'라고 요청하는 대신, '세계관 설정 -&gt; 핵심 메커니즘 정의 -&gt; 캐릭터 능력치 설계 -&gt; 전투 공식 수립 -&gt; 밸런스 시뮬레이션' 순서로 단계를 나누어 프롬프트를 구성해 보세요.
 
 **Tags**: `#AI Tools`, `#Game Development`, `#Workflow`, `#AI Agents`
 
