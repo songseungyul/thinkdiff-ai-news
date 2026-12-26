@@ -302,12 +302,14 @@ initialized.
 
 Tool planning receives each block's required or optional status. For required
 blocks with tools, the prompt asks the model to use a tool unless the source
-already provides enough evidence. A search is not guaranteed; tool failures do
+already provides enough evidence. A web search is not guaranteed; tool failures do
 not make a required block optional.
 
-When `history_search` is the only tool a profile allows, there is nothing to
-plan: Horizon always searches with the item's title and analysis summary, without
-an AI planning call. The model then decides whether any result is relevant.
+A history search always runs when a block allows it, because it is local and free.
+If the plan does not request one, Horizon searches with the item's title and
+analysis summary for the first block that allows it. When `history_search` is the
+only tool a profile allows, Horizon skips the AI planning call. A short AI call
+then checks the results; see [Historical news search](#historical-news-search).
 
 For profiles with other tools, Horizon plans and runs searches once per item, shared
 across languages. Each language gets one generation request for all its blocks,
@@ -338,7 +340,13 @@ process limit relies on the shell's `timeout` command (configured via
 data directory's `summaries/` folder. It uses local BM25 ranking over individual
 news titles, main summaries, and tags, with extra weight for titles. The index is
 loaded lazily once per enrichment batch; it needs no additional dependency,
-database, embedding service, or AI relevance-scoring call.
+database, or embedding service.
+
+When a search finds earlier stories, one short AI call per item decides which are
+about the same specific thing: an earlier version of the product, an earlier stage
+of the incident or bill, and so on. The rest are dropped before writing, because
+small models tend to cite whatever they are given. If the answer is unusable, all
+results are dropped.
 
 Tool arguments:
 
@@ -370,9 +378,8 @@ Tool arguments:
 The built-in `tech-news` profile uses history in its existing `background` block.
 Its prompt requires a direct predecessor, follow-up, or concrete change, limits
 historical references to two, and discards candidates connected only by a broad
-topic or company name. Results are candidates, not proof of a relationship.
-Normal block generation decides whether to use them, so their short excerpts
-add some input tokens but no separate AI screening stage.
+topic or company name. Results are candidates, not proof of a relationship:
+block generation still decides whether to use the ones that pass the check.
 
 To try it, keep past Markdown digests in the same data directory used by the
 next run. CLI `--data-dir` and the existing Docker data mount are respected. MCP
