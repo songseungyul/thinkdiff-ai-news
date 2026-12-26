@@ -16,6 +16,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
+@pytest.fixture(autouse=True)
+def digest_times_in_utc(monkeypatch):
+    """Render digest times in UTC so expected text does not depend on the machine."""
+    monkeypatch.setattr("src.ai.summarizer.local_time", lambda moment: moment.astimezone(timezone.utc))
+
+
 @pytest.fixture
 def rss_article():
     """Exercise a real RSS fetch with a single mocked extractor response."""

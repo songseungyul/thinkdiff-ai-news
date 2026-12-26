@@ -188,3 +188,22 @@ def test_digest_date_is_local_not_utc(monkeypatch) -> None:
 
     monkeypatch.setattr(dates, "datetime", MorningInSeoul)
     assert dates.digest_today() == date(2026, 12, 27)
+
+
+def test_digest_shows_article_times_in_the_local_zone(monkeypatch) -> None:
+    seoul = timezone(timedelta(hours=9))
+    monkeypatch.setattr("src.ai.summarizer.local_time", lambda moment: moment.astimezone(seoul))
+    item = make_item("story")
+    item.published_at = datetime(2026, 12, 25, 21, 30, tzinfo=timezone.utc)
+
+    markdown = asyncio.run(DailySummarizer().generate_summary([item], "2026-12-26", 1, language="ko"))
+
+    assert "Dec 26, 06:30" in markdown
+
+
+def test_local_time_uses_the_machine_zone() -> None:
+    moment = datetime(2026, 12, 25, 21, 30, tzinfo=timezone.utc)
+    local = dates.local_time(moment)
+
+    assert local == moment
+    assert local.utcoffset() == datetime.fromtimestamp(moment.timestamp()).astimezone().utcoffset()

@@ -1,4 +1,4 @@
-"""Calendar dates used to name and look up digests."""
+"""Local dates and times shown to digest readers."""
 
 from datetime import date, datetime
 
@@ -10,3 +10,8 @@ def digest_today() -> date:
     run in Asia under the previous day and overwrite that day's digest.
     """
     return datetime.now().astimezone().date()
+
+
+def local_time(moment: datetime) -> datetime:
+    """Convert a timestamp to the machine's local time zone, matching digest_today()."""
+    return moment.astimezone()

@@ -10,6 +10,7 @@ from .localization import (  # noqa: F401  (LABELS re-exported)
     LABELS, block_lead, get_labels, isolate, isolate_ltr, normalize_language,
 )
 from .markdown_utils import MARKDOWN_BACKSLASH_RE
+from ..common.dates import local_time
 from ..common.links import encode_digest_url, http_link
 from ..models import ContentItem
 
@@ -373,7 +374,7 @@ class DailySummarizer:
         name = meta.get("feed_name") or item.author or "unknown"
         source_parts.append(_markdown_text(name, language))
         if item.published_at:
-            source_parts.append(labels["published_at"].format(dt=item.published_at))
+            source_parts.append(labels["published_at"].format(dt=local_time(item.published_at)))
         source_line = " \u00b7 ".join(source_parts)  # ·
 
         discussion_url = meta.get("discussion_url")
