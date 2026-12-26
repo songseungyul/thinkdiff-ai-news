@@ -832,15 +832,60 @@ a {
 }
 
 @media (max-width: 720px) {
-  .container { padding: 0 16px; }
-  .home-masthead { padding: 20px 0 18px; }
-  .digest-row {
-    grid-template-columns: 88px 1fr;
-    gap: 10px;
+  body {
+    font-size: 16.5px;
+    line-height: 1.78;
   }
-  .digest-pill { display: none; }
-  .article-headline { font-size: 23px; }
-  .story-item h3 { font-size: 17px; }
+  .container { padding: 0 18px; }
+  .brand-wordmark { font-size: 16.5px; }
   .brand-sub { display: none; }
+  .nav-item { font-size: 14px; padding: 6px 8px; }
+  .nav-cta { height: 34px; font-size: 13px; padding: 0 12px; }
+  .theme-btn { width: 34px; height: 34px; }
+
+  .home-masthead { padding: 22px 0 20px; }
+  .editorial-kicker { font-size: 13px; }
+  .home-subtitle { font-size: 16px; line-height: 1.55; }
+  .primary-btn { height: 40px; font-size: 14.5px; padding: 0 16px; }
+  .domain-tile { padding: 14px 15px; }
+  .domain-name { font-size: 15px; }
+  .domain-sources { font-size: 12.5px; }
+
+  .archive-label { font-size: 15px; }
   .search-box { width: 100%; }
+  .search-input { height: 40px; font-size: 16px; }
+  .digest-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 16px 4px;
+  }
+  .digest-date { font-size: 13px; }
+  .digest-title { font-size: 16px; line-height: 1.45; }
+  .digest-pill { display: none; }
+
+  .article-masthead { padding: 22px 0 18px; }
+  .crumb-chip { font-size: 13px; padding: 5px 11px; }
+  .article-date { font-size: 13.5px; }
+  .article-headline { font-size: 25px; line-height: 1.28; }
+  .article-dek { font-size: 15.5px; line-height: 1.62; }
+
+  .is-post > p > strong:only-child { font-size: 13px; }
+  .is-post > ol { padding: 8px 16px 8px 34px; }
+  .is-post > ol > li { font-size: 15.5px; line-height: 1.55; padding: 9px 2px; }
+  .filter-chip { font-size: 13.5px; padding: 6px 12px; }
+  .is-post h2 { font-size: 14.5px; }
+
+  .story-item { padding: 24px 0; }
+  .source-pill { font-size: 12.5px; padding: 3px 9px; }
+  .source-date { font-size: 13px; }
+  .story-item h3 { font-size: 19.5px; line-height: 1.42; }
+  .story-item p { font-size: 16.5px; line-height: 1.8; }
+  .context-block {
+    font-size: 15.5px !important;
+    line-height: 1.72 !important;
+    padding: 11px 14px;
+  }
+  .score-badge { font-size: 12.5px; padding: 2px 8px; }
+  .tag-line code { font-size: 13px; padding: 4px 10px; }
+  .site-footer { font-size: 13.5px; }
 }
