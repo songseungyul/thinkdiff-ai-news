@@ -2,6 +2,7 @@
   "id": "tech-blog",
   "name": "Technology Blog",
   "display_names": {
+    "ko": "기술 블로그",
     "zh": "科技博客",
     "ru": "Блоги о технологиях",
     "ar": "المدونات التقنية"

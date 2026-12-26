@@ -4,7 +4,7 @@ import html
 import re
 from pathlib import Path
 
-from ..ai.localization import is_rtl
+from ..ai.localization import get_labels, is_rtl
 from ..storage.manager import safe_output_path
 
 
@@ -38,7 +38,7 @@ def save_pages_post(summary: str, date: str, lang: str) -> Path:
     front_matter = (
         "---\n"
         "layout: default\n"
-        f'title: "Horizon Summary: {date} ({lang.upper()})"\n'
+        f'title: "{get_labels(lang)["post_title"].format(date=date, lang=lang.upper())}"\n'
         f"date: {date}\n"
         f"lang: {lang}\n"
         "---\n\n"

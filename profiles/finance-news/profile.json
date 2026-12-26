@@ -2,6 +2,7 @@
   "id": "finance-news",
   "name": "Financial News",
   "display_names": {
+    "ko": "금융 뉴스",
     "zh": "财经新闻",
     "ru": "Финансовые новости",
     "ar": "الأخبار المالية"

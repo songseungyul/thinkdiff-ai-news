@@ -779,3 +779,34 @@ def test_digest_and_webhook_messages_show_plain_quotes():
         assert "[OpenAI's \"R&amp;D\" model](" in output
     for output in (digest, detail):
         assert "It isn't small." in output
+
+
+def test_korean_digest_has_no_english_labels(tmp_path, monkeypatch) -> None:
+    from src.processing.history import _read_entries
+    from src.services.pages import save_pages_post
+
+    names = ProfileRegistry.load(Path(__file__).resolve().parents[1] / "profiles", "tech-news").names
+    assert all("ko" in localized for localized in names.values())
+    item = ContentItem(
+        id="hackernews:story:1", source_type=SourceType.HACKERNEWS, title="제목",
+        url="https://example.com/story", author="tester",
+        published_at=datetime(2026, 4, 25, 8, 0, tzinfo=timezone.utc),
+        metadata={"discussion_url": "https://news.ycombinator.com/item?id=1"},
+        processing=ProcessingResult(
+            classification=ClassificationResult(profile="tech-news", method="source_override"),
+            analysis=ContentAnalysis(score=8.0, reason="r", summary="요약", tags=["uniquetag"]),
+        ),
+    )
+
+    result = asyncio.run(DailySummarizer(profile_names=names).generate_summary([item], "2026-04-25", 9, language="ko"))
+
+    assert "> 수집한 9건 중 핵심 소식 1건을 골라 정리했습니다." in result
+    assert "## 기술 뉴스" in result
+    assert "4월 25일 08:00 · [토론 보기](https://news.ycombinator.com/item?id=1)" in result
+    assert "**태그**: `#uniquetag`" in result
+    (tmp_path / "horizon-2026-04-25-ko.md").write_text(result, encoding="utf-8")
+    assert "uniquetag" in _read_entries(tmp_path)[0].terms
+
+    monkeypatch.chdir(tmp_path)
+    assert 'title: "2026-04-25 데일리 브리핑"' in save_pages_post(result, "2026-04-25", "ko").read_text(encoding="utf-8")
+    assert 'title: "Horizon Summary: 2026-04-25 (EN)"' in save_pages_post(result, "2026-04-25", "en").read_text(encoding="utf-8")

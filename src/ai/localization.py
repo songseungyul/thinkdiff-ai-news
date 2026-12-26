@@ -74,6 +74,7 @@ LABELS = {
         "title_daily": "Horizon {date} Daily",
         "title_overview": "Horizon {date} Overview",
         "title_collapsible": "Horizon {date} Collapsible Daily",
+        "post_title": "Horizon Summary: {date} ({lang})",
         "wechat_budget_footer": "Reply to the bot to renew the WeChat reply budget.",
         "wechat_test_message": "# Horizon WeChat test\n\nThis is a test message.",
         "empty_analyzed": "Analyzed {total} items, but none met the importance threshold.",
@@ -86,6 +87,40 @@ LABELS = {
             "1. Lowering the configured profile threshold\n"
             "2. Adding more diverse information sources\n"
             "3. Checking if the AI model is working correctly\n"
+        ),
+    },
+    "ko": {
+        "header": "Horizon 데일리",
+        "source": "출처",
+        "background": "배경",
+        "discussion": "토론 보기",
+        "references": "참고 자료",
+        "tags": "태그",
+        "tag_separator": ", ",
+        "block_title": "**「{title}」**",
+        "selected_items": "수집한 {total}건 중 핵심 소식 {selected}건을 골라 정리했습니다.",
+        "overview_selected": "수집한 {total}건 중 핵심 소식 {selected}건을 골랐습니다.",
+        "overview_details": "관심 있는 주제만 골라 읽을 수 있도록 기사별로 나누어 보내 드립니다.",
+        "item_position": "{index}/{total}",
+        "published_at": "{dt.month}월 {dt.day}일 {dt:%H:%M}",
+        "collapsible_empty": "{total}건을 분석했지만 중요도 기준을 넘은 소식이 없습니다.",
+        "collapsible_details": "아래 항목을 펼치면 Feishu/Lark에서 전체 브리핑을 읽을 수 있습니다.",
+        "title_daily": "Horizon {date} 데일리 브리핑",
+        "title_overview": "Horizon {date} 브리핑 요약",
+        "title_collapsible": "Horizon {date} 접이식 브리핑",
+        "post_title": "{date} 데일리 브리핑",
+        "wechat_budget_footer": "봇에게 답장하면 WeChat 발송 한도가 갱신됩니다.",
+        "wechat_test_message": "# Horizon WeChat 테스트\n\n테스트 메시지입니다.",
+        "empty_analyzed": "{total}건을 분석했지만 중요도 기준을 넘은 소식이 없습니다.",
+        "empty_body": (
+            "오늘은 눈에 띄는 소식이 없습니다. 다음과 같은 이유일 수 있습니다.\n"
+            "- 구독 중인 소스에 새 소식이 적은 날\n"
+            "- AI 점수 기준이 너무 높음\n"
+            "- 정보 소스가 부족함\n\n"
+            "이렇게 해 보세요.\n"
+            "1. 프로필의 점수 기준 낮추기\n"
+            "2. 다양한 정보 소스 추가하기\n"
+            "3. AI 모델이 정상 작동하는지 확인하기\n"
         ),
     },
     "zh": {
@@ -107,6 +142,7 @@ LABELS = {
         "title_daily": "Horizon {date} 日报",
         "title_overview": "Horizon {date} 总览",
         "title_collapsible": "Horizon {date} 折叠日报",
+        "post_title": "Horizon Summary: {date} ({lang})",
         "wechat_budget_footer": "回复任意消息，以补充微信推送额度。",
         "wechat_test_message": "# Horizon 微信推送测试\n\n这是一条测试消息。",
         "empty_analyzed": "已分析 {total} 条内容，但没有达到重要性阈值的条目。",
@@ -140,6 +176,7 @@ LABELS = {
         "title_daily": "Horizon {date}: ежедневный дайджест",
         "title_overview": "Horizon {date}: обзор",
         "title_collapsible": "Horizon {date}: дайджест с панелями",
+        "post_title": "Horizon Summary: {date} ({lang})",
         "wechat_budget_footer": "Ответьте боту любым сообщением, чтобы продлить лимит ответов WeChat.",
         "wechat_test_message": "# Тест WeChat Horizon\n\nЭто тестовое сообщение.",
         "empty_analyzed": "Среди проанализированных материалов ({total}) ни один не достиг порога значимости.",
@@ -170,6 +207,7 @@ LABELS = {
         "title_daily": "نشرة Horizon اليومية {date}",
         "title_overview": "ملخص Horizon {date}",
         "title_collapsible": "نشرة Horizon القابلة للطي {date}",
+        "post_title": "Horizon Summary: {date} ({lang})",
         "wechat_budget_footer": "أرسل ردًّا إلى الروبوت لتجديد حصة الردود في WeChat.",
         "wechat_test_message": "# اختبار Horizon عبر WeChat\n\nهذه رسالة اختبار.",
         "empty_analyzed": "عدد المواد المحلَّلة: {total}، ولم تبلغ أيٌّ منها حدّ الأهمية.",

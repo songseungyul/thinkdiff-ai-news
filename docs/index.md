@@ -13,7 +13,7 @@ is_home: true
 <section class="home-masthead">
   <div class="home-intro-row">
     <div>
-      <p class="editorial-kicker">Daily AI &amp; Medical Radar</p>
+      <p class="editorial-kicker">매일 읽는 AI · 의료 소식</p>
       <p class="home-subtitle">{{ site.description }}</p>
     </div>
     {% if latest %}
@@ -30,7 +30,7 @@ is_home: true
         <span class="domain-icon is-med" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z"/></svg>
         </span>
-        <span class="domain-badge">HOSPITAL</span>
+        <span class="domain-badge">병원</span>
       </div>
       <span class="domain-name">의료 AI · 헬스케어</span>
       <span class="domain-sources">데일리메디 · 청년의사 · 메디게이트 · STAT</span>
@@ -41,7 +41,7 @@ is_home: true
         <span class="domain-icon is-prac" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </span>
-        <span class="domain-badge is-prac">NEW</span>
+        <span class="domain-badge is-prac">신규</span>
       </div>
       <span class="domain-name">AI 활용 · 바이브코딩</span>
       <span class="domain-sources">YouTube · X 요약 · 영상/PPT · 스킬</span>

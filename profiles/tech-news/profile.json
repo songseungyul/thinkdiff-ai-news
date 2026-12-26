@@ -2,6 +2,7 @@
   "id": "tech-news",
   "name": "Technology News",
   "display_names": {
+    "ko": "기술 뉴스",
     "zh": "科技新闻",
     "ru": "Новости технологий",
     "ar": "أخبار التقنية"

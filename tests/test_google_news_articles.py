@@ -198,7 +198,7 @@ def test_digest_shows_article_times_in_the_local_zone(monkeypatch) -> None:
 
     markdown = asyncio.run(DailySummarizer().generate_summary([item], "2026-12-26", 1, language="ko"))
 
-    assert "Dec 26, 06:30" in markdown
+    assert "12월 26일 06:30" in markdown
 
 
 def test_local_time_uses_the_machine_zone() -> None:
