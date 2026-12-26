@@ -108,6 +108,12 @@
         var text = p.textContent.trim();
         if (/^(Tags|태그|标签|الوسوم)\s*:/.test(text)) {
           p.classList.add('tag-line');
+          // Strip stray ':' and ',' text nodes left by Markdown around <code> pills
+          Array.prototype.slice.call(p.childNodes).forEach(function (node) {
+            if (node.nodeType === 3) {
+              node.remove();
+            }
+          });
           p.querySelectorAll('code').forEach(function (c) {
             var t = c.textContent.trim().replace(/^#/, '');
             if (t) {

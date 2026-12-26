@@ -213,9 +213,9 @@ a {
 /* --- Homepage: Claude Blog-inspired 2-Column Editorial Masthead --- */
 .editorial-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 36px;
-  padding: 36px 0 28px;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.58fr);
+  gap: 32px;
+  padding: 32px 0 26px;
   border-bottom: 1px solid var(--border);
   align-items: start;
 }
@@ -265,14 +265,18 @@ a {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding: 5px 0;
-  font-size: 24px;
+  gap: 14px;
+  padding: 6px 0;
+  font-size: 21px;
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.28;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
   color: var(--text);
   border-bottom: 1px solid transparent;
+}
+
+.topic-row > span:first-child {
+  white-space: nowrap;
 }
 
 .topic-row-meta {
@@ -280,6 +284,8 @@ a {
   font-weight: 500;
   color: var(--text-muted);
   letter-spacing: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .topic-row:hover {
@@ -773,7 +779,14 @@ a {
     padding: 24px 0 20px;
   }
   .editorial-desc { max-width: none; }
-  .topic-row { font-size: 20px; }
+  .topic-row {
+    font-size: 19px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+  }
+  .topic-row > span:first-child,
+  .topic-row-meta { white-space: normal; }
   .digest-row {
     grid-template-columns: 88px 1fr;
     gap: 10px;
