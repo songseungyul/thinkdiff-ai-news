@@ -68,6 +68,34 @@ def test_timezone_less_pubdate_is_treated_as_utc() -> None:
     )
 
 
+@pytest.mark.parametrize("written,expected", [
+    ("2026-04-24 12:00:00", datetime(2026, 4, 24, 3, 0, tzinfo=timezone.utc)),
+    ("Fri, 24 Apr 2026 12:00:00", datetime(2026, 4, 24, 3, 0, tzinfo=timezone.utc)),
+    ("Fri, 24 Apr 2026 12:00:00 GMT", datetime(2026, 4, 24, 12, 0, tzinfo=timezone.utc)),
+    ("2026-04-24T12:00:00+02:00", datetime(2026, 4, 24, 10, 0, tzinfo=timezone.utc)),
+])
+def test_feed_timezone_applies_only_to_dates_without_one(written, expected) -> None:
+    client = _make_feed_client(_FEED.replace("Fri, 24 Apr 2026 12:00:00 GMT", written))
+    source = RSSSourceConfig(name="Test", url="https://example.com/feed.xml", timezone="Asia/Seoul")
+
+    items = asyncio.run(RSSScraper([source], client).fetch(_SINCE)).items
+
+    assert [item.published_at for item in items] == [expected]
+
+
+def test_feed_timezone_keeps_old_entries_out_of_the_window() -> None:
+    """08:00 in Seoul is 23:00 UTC the day before, so it precedes the window."""
+    client = _make_feed_client(_FEED.replace("Fri, 24 Apr 2026 12:00:00 GMT", "2026-04-24 08:00:00"))
+    source = RSSSourceConfig(name="Test", url="https://example.com/feed.xml", timezone="Asia/Seoul")
+
+    assert asyncio.run(RSSScraper([source], client).fetch(_SINCE)).items == []
+
+
+def test_unknown_feed_timezone_is_rejected() -> None:
+    with pytest.raises(ValueError, match="unknown time zone"):
+        RSSSourceConfig(name="Test", url="https://example.com/feed.xml", timezone="Asia/Nowhere")
+
+
 @pytest.mark.parametrize("body,content_type,status", [
     ("<html><head><title>Just a moment...</title></head><body>403</body></html>", "text/html", "failure"),
     ("", "text/html", "failure"),

@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 from enum import Enum
 import re
 from typing import Annotated, Literal, Optional, List, Dict, Any, NamedTuple, Union
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from pydantic import BaseModel, ConfigDict, HttpUrl, Field, field_validator, model_validator
 
 
@@ -389,7 +391,19 @@ class RSSSourceConfig(BaseModel):
     enabled: bool = True
     category: Optional[str] = None
     content_extractor: Optional[str] = None
+    # IANA zone of a feed whose dates omit one; such dates are otherwise read as UTC.
+    timezone: Optional[str] = None
     profile: ProfileRoute = None
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None:
+            try:
+                ZoneInfo(value)
+            except (ZoneInfoNotFoundError, ValueError, OSError) as exc:
+                raise ValueError(f"unknown time zone: {value!r}") from exc
+        return value
 
 
 class RedditSubredditConfig(BaseModel):

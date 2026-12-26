@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from typing import List, Optional
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlsplit, urlunsplit
+from zoneinfo import ZoneInfo
 import httpx
 import feedparser
 
@@ -95,6 +96,21 @@ def _rate_limit_delay(response: httpx.Response, attempt: int) -> float:
         except (TypeError, ValueError, OverflowError):
             delay = RATE_LIMIT_BACKOFF_SEC * attempt
     return max(0.0, min(delay, RATE_LIMIT_MAX_WAIT_SEC))
+
+
+def _apply_feed_timezone(entry: dict, published_at: datetime, zone: str) -> datetime:
+    """Reinterpret a date that was read as UTC only because the entry names no zone."""
+    raw = str(next((entry[key] for key in ("published", "updated", "created") if key in entry), ""))
+    try:
+        written = datetime.fromisoformat(raw.strip())
+    except ValueError:
+        try:
+            written = parsedate_to_datetime(raw)
+        except (TypeError, ValueError):
+            return published_at
+    if written.tzinfo is not None:
+        return published_at
+    return written.replace(tzinfo=ZoneInfo(zone)).astimezone(timezone.utc)
 
 
 def _link_entries(response: httpx.Response, base_url: str, entries: list) -> list:
@@ -226,6 +242,8 @@ class RSSScraper(BaseScraper):
         for ordinal, (entry, link_entry) in enumerate(pairs, start=1):
             try:
                 published_at = self._parse_date(entry)
+                if published_at and source.timezone:
+                    published_at = _apply_feed_timezone(entry, published_at, source.timezone)
                 if not published_at or published_at < since:
                     continue
 
