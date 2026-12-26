@@ -355,7 +355,9 @@ Tool arguments:
 - Each item gets at most one history search, shared across output languages.
   It returns at most three candidates, each with a dated title, original URL,
   archive filename, and up to 500 characters of the main summary. For profiles
-  without a `primary` block, such as `tech-blog`, the blocks' text is used instead.
+  without a `primary` block, such as `tech-blog`, the blocks' text is used instead, up to
+  1,000 characters; a longer story loses the end of its earlier blocks, never the
+  last one.
 - Earlier stories published as a headline only, because the article could not be
   read, are never returned.
 - Results exclude the current URL and collapse repeated links, including
