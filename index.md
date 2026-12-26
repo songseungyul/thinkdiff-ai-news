@@ -27,20 +27,21 @@ is_home: true
         <span class="domain-icon is-med" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z"/></svg>
         </span>
-        <span class="domain-badge">NEW</span>
+        <span class="domain-badge">HOSPITAL</span>
       </div>
       <span class="domain-name">의료 AI · 헬스케어</span>
       <span class="domain-sources">데일리메디 · 청년의사 · 메디게이트 · STAT</span>
     </a>
 
-    <a class="domain-tile" href="{% if latest %}{{ latest.url | relative_url }}#item-tech-news-1{% else %}#archive{% endif %}">
+    <a class="domain-tile is-practical" href="{% if latest %}{{ latest.url | relative_url }}#item-ai-practical-1{% else %}#archive{% endif %}">
       <div class="domain-tile-top">
-        <span class="domain-icon" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        <span class="domain-icon is-prac" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </span>
+        <span class="domain-badge is-prac">NEW</span>
       </div>
-      <span class="domain-name">AI · LLM · 에이전트</span>
-      <span class="domain-sources">vLLM · Simon Willison · HN</span>
+      <span class="domain-name">AI 활용 · 바이브코딩</span>
+      <span class="domain-sources">YouTube · X 요약 · 영상/PPT · 스킬</span>
     </a>
 
     <a class="domain-tile" href="{% if latest %}{{ latest.url | relative_url }}#item-tech-news-1{% else %}#archive{% endif %}">
@@ -49,8 +50,8 @@ is_home: true
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
         </span>
       </div>
-      <span class="domain-name">오픈소스 · 개발 도구</span>
-      <span class="domain-sources">GitHub Trending · GeekNews</span>
+      <span class="domain-name">AI · 개발 · 오픈소스</span>
+      <span class="domain-sources">vLLM · GitHub · GeekNews · HN</span>
     </a>
 
     <a class="domain-tile" href="{% if latest %}{{ latest.url | relative_url }}#item-tech-news-1{% else %}#archive{% endif %}">
@@ -90,7 +91,7 @@ is_home: true
         <a class="digest-row" href="{{ post.url | relative_url }}">
           <span class="digest-date">{{ post.date | date: "%Y.%m.%d" }}</span>
           <span class="digest-main">
-            <span class="digest-title">{{ post.date | date: "%Y년 %m월 %d일" }} 데일리 의료 AI · 테크 브리핑</span>
+            <span class="digest-title">{{ post.date | date: "%Y년 %m월 %d일" }} 데일리 의료 AI · 바이브코딩 · 테크 브리핑</span>
           </span>
           <span class="digest-pill">KO</span>
         </a>
