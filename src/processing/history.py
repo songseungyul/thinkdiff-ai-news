@@ -12,6 +12,7 @@ import re
 from typing import Any
 from urllib.parse import urldefrag
 
+from ..ai.localization import is_headline_only_note
 from ..common.dates import digest_today
 from ..common.links import encode_digest_url
 
@@ -92,6 +93,9 @@ def _read_entries(directory: Path) -> list[HistoryEntry]:
                 summary = ""
             title, url = _plain_text(heading[1]), html.unescape(heading[2])
             summary = _plain_text(summary)
+            if is_headline_only_note(summary):
+                # Given only an earlier headline, the model guesses what the story said.
+                continue
             tags = " ".join(_TAGS.findall(body))
             terms = Counter(_tokenize(f"{title} {title} {summary} {tags}"))
             entries.append(HistoryEntry(title, url, summary, digest_date, path.name, terms))

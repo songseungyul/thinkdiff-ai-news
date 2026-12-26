@@ -355,6 +355,8 @@ Tool arguments:
 - Each item gets at most one history search, shared across output languages.
   It returns at most three candidates, each with a dated title, original URL,
   archive filename, and up to 500 characters of the main summary.
+- Earlier stories published as a headline only, because the article could not be
+  read, are never returned.
 - Results exclude the current URL and collapse repeated links, including
   translations and fragment/trailing-slash variants. Earlier background,
   historical callbacks, comments, and reference lists are not indexed as evidence.

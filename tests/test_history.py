@@ -1,9 +1,11 @@
 import asyncio
 from datetime import date, datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from src.ai.enricher import ContentEnricher
 from src.ai.summarizer import DailySummarizer
 from src.models import (
     ClassificationResult,
@@ -14,6 +16,7 @@ from src.models import (
     ProcessingResult,
     SourceType,
 )
+from src.processing import ProfileRegistry
 from src.processing.history import HistorySearchTool
 from src.processing.tools import ToolRegistry
 
@@ -254,3 +257,32 @@ def test_korean_search_ignores_particles_and_endings(tmp_path):
     assert urls("의료 정책") == ["https://example.com/bill"]
     assert urls("vLLM의 추론") == ["https://example.com/vllm"]
     assert urls("로봇으로 했습니다") == []
+
+
+@pytest.mark.parametrize("language", ["ko", "en", "zh", "fr"])
+def test_search_skips_stories_published_as_a_headline_only(tmp_path, language):
+    profile = ProfileRegistry.load(Path(__file__).resolve().parents[1] / "profiles", "tech-news").get("ai-practical")
+    items = []
+    for name in ("Unread", "Read"):
+        item = ContentItem(
+            id=f"rss:example:{name}",
+            source_type=SourceType.RSS,
+            title=f"{name} Atlas guide",
+            url=f"https://example.com/{name}",
+            published_at=datetime(2026, 4, 1, tzinfo=timezone.utc),
+            processing=ProcessingResult(
+                classification=ClassificationResult(profile="ai-practical", method="source_override"),
+                analysis=ContentAnalysis(score=8, reason="Guide", summary="Atlas", tags=["Atlas"]),
+            ),
+        )
+        artifact = ContentEnricher._headline_artifact(item, profile, language)
+        if name == "Read":
+            artifact.blocks[0].content = "Atlas adds batch inference."
+        item.processing.artifacts[language] = artifact
+        items.append(item)
+    digest = asyncio.run(DailySummarizer().generate_summary(items, "2026-04-01", 2, language=language))
+    (tmp_path / f"horizon-2026-04-01-{language}.md").write_text(digest, encoding="utf-8")
+
+    results = search(HistorySearchTool(tmp_path), "Atlas guide")
+
+    assert [result["url"] for result in results] == ["https://example.com/Read"]

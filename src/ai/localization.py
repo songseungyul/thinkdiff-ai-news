@@ -225,6 +225,8 @@ LABELS = {
 }
 
 
+# History search recognizes these texts in saved digests: when rewording one,
+# keep the old text in is_headline_only_note().
 _HEADLINE_ONLY_NOTES = {
     "en": "Headline only: the article could not be read, so it is not summarized. See the link for details.",
     "ko": "제목만 확인된 기사입니다. 원문을 읽지 못해 요약하지 않았으니, 자세한 내용은 링크에서 확인해 주세요.",
@@ -235,6 +237,10 @@ _HEADLINE_ONLY_NOTES = {
 def headline_only_note(language: str) -> str:
     base = language.replace("_", "-").split("-")[0].lower()
     return _HEADLINE_ONLY_NOTES.get(base, _HEADLINE_ONLY_NOTES["en"])
+
+
+def is_headline_only_note(text: str) -> bool:
+    return text.strip() in _HEADLINE_ONLY_NOTES.values()
 
 
 def get_labels(language: str) -> dict[str, str]:
