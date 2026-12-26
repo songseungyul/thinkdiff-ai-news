@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
 def digest_times_in_utc(monkeypatch):
     """Render digest times in UTC so expected text does not depend on the machine."""
     monkeypatch.setattr("src.ai.summarizer.local_time", lambda moment: moment.astimezone(timezone.utc))
+    monkeypatch.setattr("src.processing.tools.local_time", lambda moment: moment.astimezone(timezone.utc))
 
 
 @pytest.fixture

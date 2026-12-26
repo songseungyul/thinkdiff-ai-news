@@ -297,6 +297,20 @@ class ContentEnricher:
         }
         if not any(allowed.values()):
             return []
+        if set().union(*allowed.values()) == {"history_search"}:
+            # The search is local and free, and small models rarely ask for it
+            # when the article reads as complete, so do not spend a call asking.
+            analysis = item.processing.analysis if item.processing else None
+            query = f"{item.title} {analysis.summary if analysis else ''}".strip()
+            return [
+                await self.tools.execute(
+                    request_id="tool-1",
+                    block_id=next(block_id for block_id, tools in allowed.items() if tools),
+                    tool="history_search",
+                    arguments={"query": query},
+                    current_item=item,
+                )
+            ]
 
         def validate_tool_plan(plan: ToolPlan) -> None:
             for request in plan.tool_requests[:MAX_TOOL_REQUESTS]:

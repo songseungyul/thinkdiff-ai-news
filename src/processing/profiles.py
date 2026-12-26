@@ -1,11 +1,12 @@
 """Load processing profiles from JSON and Markdown files."""
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 if TYPE_CHECKING:
     from ..models import Config, DigestConfig
@@ -50,16 +51,44 @@ class ProfileEnrichment(BaseModel):
         return self
 
 
+def _tag_key(tag: str) -> str:
+    """Compare tags without regard to case, spacing, or a leading #."""
+    return re.sub(r"[\s#]+", "", tag).casefold()
+
+
 class ProfileDefinition(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str = Field(pattern=r"^[a-z][a-z0-9_-]*$")
     name: str
     display_names: dict[str, str] = Field(default_factory=dict)
+    tags: dict[str, list[str]] = Field(default_factory=dict)
     match: str
     analysis: str
     content: ProfileContent = Field(default_factory=ProfileContent)
     enrichment: ProfileEnrichment
+
+    @field_validator("tags")
+    @classmethod
+    def require_distinct_tags(cls, value: dict[str, list[str]]) -> dict[str, list[str]]:
+        for language, tags in value.items():
+            keys = [_tag_key(tag) for tag in tags]
+            if not all(keys):
+                raise ValueError(f"tags for '{language}' must not be empty")
+            if len(keys) != len(set(keys)):
+                raise ValueError(f"tags for '{language}' must be distinct")
+        return value
+
+    def allowed_tags(self, language: str | None) -> list[str]:
+        """Return the fixed tag list for a tag language, or [] for free tags."""
+        return self.tags.get(language, []) if language else []
+
+    def restrict_tags(self, tags: list[str], language: str | None) -> list[str]:
+        """Keep only tags on the fixed list, in the list's own spelling."""
+        allowed = {_tag_key(tag): tag for tag in self.allowed_tags(language)}
+        if not allowed:
+            return tags
+        return list(dict.fromkeys(allowed[key] for key in map(_tag_key, tags) if key in allowed))
 
 
 @dataclass(frozen=True)

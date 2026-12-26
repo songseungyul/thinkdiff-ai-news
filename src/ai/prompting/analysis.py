@@ -24,8 +24,25 @@ def _tag_language_rule(language: str) -> str:
 The digest is published in {name}, so write every tag in {name}, even when the source or the profile's example tags are in English. Translate general terms.{example} Keep the original spelling only for names of products, projects, and companies. Prefer short, common terms."""
 
 
+def _tag_list_rule(tags: list[str]) -> str:
+    choices = "\n".join(f"- {tag}" for tag in tags)
+    return f"""
+
+# Tag list
+
+Choose one to four tags from this list and copy them exactly. This overrides any other instruction about tags. Choose only tags that describe the item's main subject, most specific first. Never invent, translate, or combine tags; if few fit, return fewer.
+
+{choices}"""
+
+
 def analysis_system_prompt(profile: LoadedProfile, tag_language: str | None = None) -> str:
-    tag = f"<tag in language {tag_language}>" if tag_language else "<tag>"
+    allowed = profile.definition.allowed_tags(tag_language)
+    if allowed:
+        tag, tag_rule = "<tag from the tag list>", _tag_list_rule(allowed)
+    elif tag_language:
+        tag, tag_rule = f"<tag in language {tag_language}>", _tag_language_rule(tag_language)
+    else:
+        tag, tag_rule = "<tag>", ""
     prompt = f"""{ANALYSIS_RULES}
 
 # Profile policy
@@ -41,7 +58,7 @@ Return valid JSON only:
   "summary": "<one-sentence summary>",
   "tags": ["{tag}", "..."]
 }}"""
-    return prompt + _tag_language_rule(tag_language) if tag_language else prompt
+    return prompt + tag_rule
 
 
 def analysis_user_prompt(

@@ -9,6 +9,8 @@ import src.processing.profiles as profile_module
 from src.models import Config, ProcessingConfig, ProfileSettingsConfig
 from src.processing import ProfileRegistry
 
+PROFILES_DIR = Path(__file__).resolve().parents[1] / "profiles"
+
 
 def test_loads_builtin_profiles():
     registry = ProfileRegistry.load(
@@ -154,3 +156,29 @@ def test_rejects_prompt_path_outside_profile_directory(tmp_path):
 
     with pytest.raises(ValueError, match="escapes"):
         ProfileRegistry.load(tmp_path, "invalid")
+
+
+@pytest.mark.parametrize("tags", [["의료 AI", "의료AI"], ["Linux", "linux"], [" "]])
+def test_rejects_blank_or_repeated_fixed_tags(tags):
+    definition = {
+        "id": "x", "name": "X", "match": "m", "analysis": "a", "tags": {"ko": tags},
+        "enrichment": {"prompt": "e", "blocks": [{"id": "body"}]},
+    }
+    with pytest.raises(ValidationError, match="tags for 'ko'"):
+        profile_module.ProfileDefinition.model_validate(definition)
+
+
+def test_profiles_spell_a_shared_topic_the_same_way():
+    registry = ProfileRegistry.load(PROFILES_DIR, "tech-news")
+    spellings = {}
+    for profile_id in registry.ids:
+        for tag in registry.get(profile_id).definition.allowed_tags("ko"):
+            spellings.setdefault(tag.replace(" ", "").casefold(), set()).add(tag)
+    assert spellings and all(len(values) == 1 for values in spellings.values())
+
+
+def test_medical_background_can_cite_earlier_briefings():
+    profile = ProfileRegistry.load(PROFILES_DIR, "tech-news").get("medical-ai")
+    tools = {block.id: block.tools for block in profile.definition.enrichment.blocks}
+    assert tools == {"summary": [], "background": ["history_search"], "impact": []}
+    assert 'always set `"source_refs": []`' not in profile.enrichment_prompt

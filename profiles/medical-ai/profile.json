@@ -6,6 +6,13 @@
     "en": "Medical AI & Healthcare",
     "zh": "医疗 AI 与健康科技"
   },
+  "tags": {
+    "ko": [
+      "의료 AI", "의료 영상", "병리", "진단 보조", "임상 연구", "신약 개발", "의약품", "의료기기", "디지털 치료기기",
+      "원격의료", "디지털 헬스", "의료 데이터", "의료 보안", "병원 IT", "병원 행정", "의료 정책", "건강보험 수가",
+      "인허가", "의료 인력", "의료 산업"
+    ]
+  },
   "match": "match.md",
   "analysis": "analysis.md",
   "content": {
@@ -25,7 +32,7 @@
       {
         "id": "background",
         "type": "section",
-        "tools": []
+        "tools": ["history_search"]
       },
       {
         "id": "impact",

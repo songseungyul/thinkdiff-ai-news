@@ -179,6 +179,10 @@ class ContentAnalyzer:
                 summary=item.title,
             )
 
+        tags = profile.definition.restrict_tags(result.tags, self.tag_language)
+        if len(tags) < len(result.tags):
+            logger.info("Dropped tags outside the fixed list for %s: %s -> %s", item.id, result.tags, tags)
+        result.tags = tags
         item.processing.analysis = result
 
     @classmethod

@@ -456,6 +456,37 @@ def test_tags_follow_a_single_digest_language(languages, expected):
     ai = AIConfig(provider="openai", model="test", api_key_env="TEST_API_KEY", languages=languages)
     orchestrator = HorizonOrchestrator(Config(ai=ai, sources=SourcesConfig()), SimpleNamespace(), profiles=PROFILES)
     orchestrator.ai_client = SimpleNamespace()
-    prompt = analysis_system_prompt(PROFILES.get("tech-news"), orchestrator.analyzer.tag_language)
+    prompt = analysis_system_prompt(PROFILES.get("ai-creator"), orchestrator.analyzer.tag_language)
 
     assert expected in prompt if expected else "# Tag language" not in prompt
+
+
+def _analyze_with_tags(tags, tag_language):
+    requests = []
+
+    async def complete(**kwargs):
+        requests.append(kwargs)
+        return json.dumps({"score": 8, "reason": "r", "summary": "s", "tags": tags})
+
+    item = _make_item("rss:test:tags")
+    asyncio.run(
+        ContentAnalyzer(
+            SimpleNamespace(complete=complete), PROFILES, tag_language=tag_language
+        )._analyze_item(item)
+    )
+    return item.processing.analysis.tags, requests[0]["system"]
+
+
+def test_tags_outside_the_profile_list_are_dropped():
+    tags, prompt = _analyze_with_tags(["#ai모델", "linux", "인공지능", "AI 모델"], "ko")
+
+    assert tags == ["AI 모델", "Linux"]
+    assert "# Tag list" in prompt and "- 사이버 보안\n" in prompt
+    assert "# Tag language" not in prompt
+
+
+def test_tags_stay_free_without_a_list_for_the_language():
+    for language in (None, "fr"):
+        tags, prompt = _analyze_with_tags(["Anything"], language)
+        assert tags == ["Anything"]
+        assert "# Tag list" not in prompt

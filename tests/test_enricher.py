@@ -1,6 +1,6 @@
 import asyncio
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -553,3 +553,40 @@ def test_history_search_reuses_one_call_for_both_languages(tmp_path, monkeypatch
         assert artifact.sources[0].url == "https://example.com/preview"
         assert artifact.sources[0].title.startswith("2026-04-01")
         assert artifact.blocks[-1].source_refs == ["tool-1-1"]
+
+
+def test_history_only_profile_searches_without_asking_the_model(tmp_path):
+    (tmp_path / "horizon-2026-04-01-ko.md").write_text(
+        "### [Architecture preview](https://example.com/preview) ⭐️ 8/10\n\n"
+        "The architecture was announced.\n\n---\n",
+        encoding="utf-8",
+    )
+    item = make_item()
+    item.published_at = datetime(2026, 4, 2, 12, tzinfo=timezone.utc)
+    complete = AsyncMock()
+    enricher = ContentEnricher(
+        SimpleNamespace(complete=complete), PROFILES, ["ko"], tools=ToolRegistry(tmp_path),
+    )
+
+    results = asyncio.run(enricher._plan_and_execute_tools(item, PROFILES.get("medical-ai"), "Item"))
+
+    complete.assert_not_awaited()
+    assert [(result.block_id, result.tool) for result in results] == [("background", "history_search")]
+    assert results[0].results[0]["title"] == "2026-04-01 — Architecture preview"
+
+
+def test_history_search_dates_the_article_in_local_time(tmp_path, monkeypatch):
+    (tmp_path / "horizon-2026-04-01-ko.md").write_text(
+        "### [Architecture preview](https://example.com/preview) ⭐️ 8/10\n\nAnnounced.\n\n---\n",
+        encoding="utf-8",
+    )
+    seoul = timezone(timedelta(hours=9))
+    monkeypatch.setattr("src.processing.tools.local_time", lambda moment: moment.astimezone(seoul))
+    item = make_item()
+    item.published_at = datetime(2026, 4, 1, 21, tzinfo=timezone.utc)  # 06:00 on April 2 in Seoul
+
+    result = asyncio.run(ToolRegistry(tmp_path).execute(
+        "tool-1", "background", "history_search", {"query": "architecture"}, item,
+    ))
+
+    assert len(result.results) == 1

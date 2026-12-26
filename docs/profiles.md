@@ -171,6 +171,7 @@ profiles are found or the default does not exist.
 | `id` | Unique profile ID. It starts with a lowercase letter and may contain lowercase letters, digits, `_`, and `-`. |
 | `name` | Human-readable name used in the matching catalog. |
 | `display_names` | Optional language-keyed names used as digest section headings. |
+| `tags` | Optional language-keyed lists of allowed topic tags. See [Fixed tags](#fixed-tags). |
 | `match` | Profile-relative path to the matching prompt. |
 | `analysis` | Profile-relative path to the analysis prompt. |
 | `content` | Input budgets and long-content sampling strategy for AI stages. |
@@ -244,6 +245,22 @@ summary, and tags. A failed analysis may be stored with a null score. The profil
 owns the rubric, so profiles can evaluate different content forms by different
 standards.
 
+### Fixed tags
+
+Left alone, the model names the same topic differently from day to day. List the
+allowed tags under the digest language to keep them stable:
+
+```json
+{"tags": {"ko": ["의료 AI", "병원 IT", "의료 정책"]}}
+```
+
+The list applies when the digest has a single output language other than English
+and the profile has a list for it. The model is told to choose one to four tags
+from the list, and Horizon removes anything else, so an item may end up with no
+tags. Matching ignores case and spaces and publishes the spelling in the list.
+Without a list, tags stay free-form. Use the same wording for the same topic in
+every profile, because the site's tag filter spans the whole digest.
+
 ## Filtering
 
 Filtering is a user preference configured by profile ID under
@@ -288,7 +305,11 @@ blocks with tools, the prompt asks the model to use a tool unless the source
 already provides enough evidence. A search is not guaranteed; tool failures do
 not make a required block optional.
 
-For profiles with tools, Horizon plans and runs searches once per item, shared
+When `history_search` is the only tool a profile allows, there is nothing to
+plan: Horizon always searches with the item's title and analysis summary, without
+an AI planning call. The model then decides whether any result is relevant.
+
+For profiles with other tools, Horizon plans and runs searches once per item, shared
 across languages. Each language gets one generation request for all its blocks,
 even when a search returns nothing. The model sees the combined evidence, labeled
 by destination block. It must use each result only in that block. Horizon checks
@@ -328,7 +349,7 @@ Tool arguments:
 - `query` is required. Prefer specific product, project, or event names; include
   useful aliases rather than broad terms such as "AI news".
 - `days` is optional, defaults to 90, and accepts 1–365. Only digests before the
-  current item's UTC publication date (and before today) are eligible.
+  current item's local publication date (and before today) are eligible.
 - Dates come from filenames and identify the **digest**, not necessarily the
   original event date.
 - Each item gets at most one history search, shared across output languages.

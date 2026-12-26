@@ -6,6 +6,14 @@
     "en": "AI Workflows & Vibe Coding",
     "zh": "AI 实战与 Vibe Coding"
   },
+  "tags": {
+    "ko": [
+      "바이브코딩", "Claude Code", "Codex", "Cursor", "Antigravity", "Gemini", "ChatGPT",
+      "NotebookLM", "MCP", "에이전트 스킬", "AI 에이전트", "AI 코딩", "AI 영상", "AI 이미지",
+      "AI 음성", "AI PPT", "AI 모델", "AI 도구", "업무 자동화", "프롬프트", "게임 개발", "웹 개발",
+      "오픈소스", "AI 산업"
+    ]
+  },
   "match": "match.md",
   "analysis": "analysis.md",
   "content": {
