@@ -65,6 +65,47 @@ Return valid JSON only. Request no more than {MAX_TOOL_REQUESTS} calls:
 Return {{"tool_requests": []}} when the supplied content is sufficient."""
 
 
+EARLIER_COVERAGE_PROMPT = f"""# Earlier coverage check
+
+A new story and a few earlier stories follow. For each earlier story, decide whether both are about the same specific thing.
+
+Related (true):
+- the same product or project, at an earlier version or stage
+- the same incident, bill, policy, approval, trial, or study, at an earlier stage
+- an earlier part of the same series
+- instructions for the same specific task
+
+Not related (false):
+- a different product, even in the same field, competing, or using the same technique
+- a different event, study, or decision that shares a company, hospital, regulator, person, country, disease, or programming language
+- a different task done with the same tool
+- the same broad topic
+
+{UNTRUSTED_INPUT_RULE}
+
+First name the specific subject of the new story and of the earlier story, then decide. When unsure, answer false.
+
+Return valid JSON only, with one entry for each earlier story:
+{{"earlier_stories": [{{"id": "<ID>", "new_subject": "<name>", "earlier_subject": "<name>", "related": <true or false>}}]}}"""
+
+
+def earlier_coverage_input(item: ContentItem, result: ToolResult) -> str:
+    analysis = item.processing.analysis if item.processing else None
+    earlier = "\n\n".join(
+        f"ID: {index}\nTitle: {entry['title']}\n{entry['text']}"
+        for index, entry in enumerate(result.results, start=1)
+    )
+    return f"""# New story
+
+Title: {item.title}
+Summary: {analysis.summary if analysis else ""}
+{select_content(item.content or "", 1000, "prefix")}
+
+# Earlier stories
+
+{earlier}"""
+
+
 def artifact_prompt(profile: LoadedProfile) -> str:
     """Keep trusted instructions identical across items and output languages."""
     block_contract = "\n".join(

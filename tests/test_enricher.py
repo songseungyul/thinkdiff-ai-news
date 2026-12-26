@@ -55,6 +55,8 @@ class FakeTools:
 
     async def execute(self, request_id, block_id, tool, arguments, current_item=None):
         assert block_id == "background"
+        if tool == "history_search":
+            return ToolResult(request_id, block_id, tool, results=[])
         assert tool == "web_search"
         assert arguments == {"query": "project architecture"}
         return ToolResult(
@@ -69,6 +71,10 @@ class FakeTools:
                 }
             ],
         )
+
+
+def tools_run(execute: AsyncMock) -> list[str]:
+    return [call.kwargs["tool"] for call in execute.await_args_list]
 
 
 def run_enrichment(*responses, profile="tech-news", language="en"):
@@ -131,7 +137,9 @@ def test_enrichment_repairs_ambiguous_request_citation_and_deduplicates_results(
         {"title": name, "url": f"https://example.com/{name}", "text": name}
         for name in ("first", "second")
     ])
-    tools = SimpleNamespace(names=FakeTools.names, validate_arguments=FakeTools.validate_arguments, execute=AsyncMock(return_value=result))
+    tools = SimpleNamespace(names=FakeTools.names, validate_arguments=FakeTools.validate_arguments, execute=AsyncMock(side_effect=[
+        result, ToolResult("tool-2", "background", "history_search", []),
+    ]))
 
     def artifact(refs):
         return json.dumps({"title": "Release", "blocks": [
@@ -148,7 +156,7 @@ def test_enrichment_repairs_ambiguous_request_citation_and_deduplicates_results(
 
     assert complete.await_count == 3
     assert "Block background contains unknown source refs: tool-1" in complete.await_args.kwargs["user"]
-    tools.execute.assert_awaited_once()
+    assert tools_run(tools.execute) == ["web_search", "history_search"]
     generated = item.processing.artifacts["en"]
     assert generated.blocks[-1].source_refs == ["tool-1-2"]
     assert [source.id for source in generated.sources] == ["tool-1-2"]
@@ -164,6 +172,7 @@ def test_two_tool_blocks_need_only_one_generation_per_language(empty):
     tools = SimpleNamespace(names=FakeTools.names, validate_arguments=FakeTools.validate_arguments, execute=AsyncMock(side_effect=[
         ToolResult("tool-1", "background", "web_search", [] if empty else [entry]),
         ToolResult("tool-2", "impact", "web_search", [] if empty else [entry]),
+        ToolResult("tool-3", "background", "history_search", []),
     ]))
     artifact = json.dumps({"title": "Release", "blocks": [
         {"id": "impact", "title": "Impact", "content": "Effect", "source_refs": [] if empty else ["tool-2-1"]},
@@ -175,7 +184,7 @@ def test_two_tool_blocks_need_only_one_generation_per_language(empty):
     enricher = ContentEnricher(SimpleNamespace(complete=complete), PROFILES, ["zh", "en"], tools=tools)
     asyncio.run(enricher._enrich_item(item))
 
-    assert tools.execute.await_count == 2
+    assert tools_run(tools.execute) == ["web_search", "web_search", "history_search"]
     assert complete.await_count == 3
     planning, zh, en = [call.kwargs for call in complete.await_args_list]
     assert zh["system"] == en["system"]
@@ -282,8 +291,8 @@ def test_enrichment_repairs_tool_permissions_before_executing(block_id, error):
     assert complete.await_count == 2
     assert error in complete.await_args_list[1].kwargs["user"]
     # An invalid plan must not execute even its allowed requests before correction.
-    tools.execute.assert_awaited_once()
-    assert len(results) == 1
+    assert tools_run(tools.execute) == ["web_search", "history_search"]
+    assert len(results) == 2
     assert results[0].block_id == "background"
 
 
@@ -308,8 +317,8 @@ def test_enrichment_repairs_tool_arguments_before_executing(tool, arguments, err
 
     assert complete.await_count == 2
     assert error in complete.await_args.kwargs["user"]
-    tools.execute.assert_awaited_once()
-    assert len(results) == 1
+    assert tools_run(tools.execute) == ["web_search", "history_search"]
+    assert len(results) == 2
 
 
 def test_enrichment_ignores_arguments_of_a_history_search_that_will_not_run(tmp_path):
@@ -341,7 +350,7 @@ def test_enrichment_repairs_missing_tool_requests(response):
 
     assert complete.await_count == 2
     assert "tool_requests" in complete.await_args.kwargs["user"]
-    assert results == []
+    assert [(result.tool, result.results) for result in results] == [("history_search", [])]
 
 
 def test_enrichment_rejects_malformed_tool_plan():
@@ -528,6 +537,8 @@ def test_history_search_reuses_one_call_for_both_languages(tmp_path, monkeypatch
                  "arguments": {"query": query}, "purpose": "Find the earlier version"}
                 for query in ("Atlas preview", "Atlas batch")
             ]})
+        if kwargs["system"].startswith("# Earlier coverage check"):
+            return json.dumps({"earlier_stories": [{"id": 1, "related": True}]})
         assert "history_search for block `background` only" in kwargs["user"]
         assert "Atlas preview requires manual batch configuration." in kwargs["user"]
         return json.dumps({"title": "Atlas release", "blocks": [{
@@ -546,8 +557,8 @@ def test_history_search_reuses_one_call_for_both_languages(tmp_path, monkeypatch
 
     assert len(tool_calls) == 1
     assert tool_calls[0]["current_item"] is item
-    # One planning call, then a complete artifact per language.
-    assert len(requests) == 3
+    # Planning, one check of the earlier stories, then a complete artifact per language.
+    assert len(requests) == 4
     for language in ("en", "zh"):
         artifact = item.processing.artifacts[language]
         assert artifact.sources[0].url == "https://example.com/preview"
@@ -555,7 +566,7 @@ def test_history_search_reuses_one_call_for_both_languages(tmp_path, monkeypatch
         assert artifact.blocks[-1].source_refs == ["tool-1-1"]
 
 
-def test_history_only_profile_searches_without_asking_the_model(tmp_path):
+def test_history_only_profile_searches_without_planning(tmp_path):
     (tmp_path / "horizon-2026-04-01-ko.md").write_text(
         "### [Architecture preview](https://example.com/preview) ⭐️ 8/10\n\n"
         "The architecture was announced.\n\n---\n",
@@ -563,14 +574,15 @@ def test_history_only_profile_searches_without_asking_the_model(tmp_path):
     )
     item = make_item()
     item.published_at = datetime(2026, 4, 2, 12, tzinfo=timezone.utc)
-    complete = AsyncMock()
+    complete = AsyncMock(return_value=json.dumps({"earlier_stories": [{"id": 1, "related": True}]}))
     enricher = ContentEnricher(
         SimpleNamespace(complete=complete), PROFILES, ["ko"], tools=ToolRegistry(tmp_path),
     )
 
     results = asyncio.run(enricher._plan_and_execute_tools(item, PROFILES.get("medical-ai"), "Item"))
 
-    complete.assert_not_awaited()
+    complete.assert_awaited_once()
+    assert complete.await_args.kwargs["system"].startswith("# Earlier coverage check")
     assert [(result.block_id, result.tool) for result in results] == [("background", "history_search")]
     assert results[0].results[0]["title"] == "2026-04-01 — Architecture preview"
 
@@ -590,3 +602,64 @@ def test_history_search_dates_the_article_in_local_time(tmp_path, monkeypatch):
     ))
 
     assert len(result.results) == 1
+
+
+def test_history_search_runs_even_when_the_plan_requests_nothing(tmp_path):
+    (tmp_path / "horizon-2026-04-01-ko.md").write_text(
+        "### [Architecture preview](https://example.com/preview) ⭐️ 8/10\n\n"
+        "The architecture was announced.\n\n---\n",
+        encoding="utf-8",
+    )
+    item = make_item()
+    item.published_at = datetime(2026, 4, 2, 12, tzinfo=timezone.utc)
+    complete = AsyncMock(side_effect=[
+        '{"tool_requests": []}', json.dumps({"earlier_stories": [{"id": 1, "related": True}]}),
+    ])
+    enricher = ContentEnricher(
+        SimpleNamespace(complete=complete), PROFILES, ["ko"], tools=ToolRegistry(tmp_path),
+    )
+
+    results = asyncio.run(enricher._plan_and_execute_tools(item, PROFILES.get("tech-news"), "Item"))
+
+    assert complete.await_count == 2
+    assert [(result.block_id, result.tool) for result in results] == [("background", "history_search")]
+    assert results[0].results[0]["title"] == "2026-04-01 — Architecture preview"
+
+
+@pytest.mark.parametrize("answers,kept", [
+    (['{"earlier_stories": [{"id": "1", "related": false}, {"id": "2", "related": true}]}'], ["second"]),
+    (['{"earlier_stories": []}'], []),
+    (["not JSON", "still not JSON"], []),
+], ids=["one-related", "none-listed", "unusable-answer"])
+def test_only_related_earlier_stories_reach_the_writer(answers, kept):
+    found = ToolResult("tool-1", "background", "history_search", [
+        {"title": name, "url": f"https://example.com/{name}", "text": f"About {name}"}
+        for name in ("first", "second")
+    ])
+    complete = AsyncMock(side_effect=answers)
+    enricher = ContentEnricher(SimpleNamespace(complete=complete), PROFILES, ["ko"], tools=FakeTools())
+
+    result = asyncio.run(enricher._keep_related_history(make_item(), found))
+
+    assert [entry["title"] for entry in result.results] == kept
+    assert result.request_id == "tool-1"
+    user = complete.await_args_list[0].kwargs["user"]
+    assert "A technical release" in user and "ID: 2\nTitle: second\nAbout second" in user
+
+
+@pytest.mark.parametrize("written,published", [
+    ("이전 버전입니다 (tool-1-1). 이번에", "이전 버전입니다. 이번에"),
+    ("사례(horizon-2026-12-25-ko.md)와 같이", "사례와 같이"),
+    ("Earlier [`tool-1-1`, tool-2] news", "Earlier news"),
+    ("The tool-1 option (see docs) stays", "The tool-1 option (see docs) stays"),
+])
+def test_evidence_ids_are_removed_from_the_prose(written, published):
+    artifact, _ = run_enrichment(
+        {"tool_requests": []},
+        {"title": "Release", "blocks": [
+            {"id": "summary", "title": "Summary", "content": "New."},
+            {"id": "background", "title": "Background", "content": written},
+        ]},
+    )
+
+    assert artifact.blocks[-1].content == published

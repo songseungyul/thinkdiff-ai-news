@@ -3,10 +3,11 @@
 import asyncio
 import json
 import logging
-from dataclasses import dataclass, field
+import re
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Optional, TypeVar
 
-from pydantic import BaseModel, ValidationError, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from rich.console import Console
 from rich.progress import (
     BarColumn,
@@ -22,9 +23,11 @@ from .client import AIClient
 from .errors import AIProviderUnavailableError
 from .localization import headline_only_note, normalize_language
 from .prompting.enrichment import (
+    EARLIER_COVERAGE_PROMPT,
     MAX_TOOL_REQUESTS,
     artifact_language_suffix,
     artifact_prompt,
+    earlier_coverage_input,
     item_context,
     tool_planning_prompt,
     tool_results_text,
@@ -39,6 +42,11 @@ logger = logging.getLogger(__name__)
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
+_EVIDENCE_ID = r"`?(?:tool-\d+(?:-\d+)?|horizon-\d{4}-\d{2}-\d{2}[\w-]*(?:\.md)?)`?"
+# Small models copy evidence IDs into the prose, e.g. "(tool-1-1)"; readers get links instead.
+_LEAKED_EVIDENCE = re.compile(rf"\s*[(（\[]\s*{_EVIDENCE_ID}(?:\s*[,;、]\s*{_EVIDENCE_ID})*\s*[)）\]]")
+
+
 class ToolRequest(BaseModel):
     block_id: str
     tool: str
@@ -48,6 +56,15 @@ class ToolRequest(BaseModel):
 
 class ToolPlan(BaseModel):
     tool_requests: list[ToolRequest]
+
+
+class EarlierStory(BaseModel):
+    id: str = Field(coerce_numbers_to_str=True)
+    related: bool
+
+
+class EarlierCoverage(BaseModel):
+    earlier_stories: list[EarlierStory]
 
 
 class GeneratedArtifact(BaseModel):
@@ -263,7 +280,7 @@ class ContentEnricher:
             block = by_id[configured.id]
             block.primary = configured.primary
             block.title = normalize_language(block.title, language)
-            block.content = normalize_language(block.content, language)
+            block.content = normalize_language(_LEAKED_EVIDENCE.sub("", block.content), language)
             referenced.update(block.source_refs)
             blocks.append(block)
         return ContentArtifact(
@@ -297,20 +314,6 @@ class ContentEnricher:
         }
         if not any(allowed.values()):
             return []
-        if set().union(*allowed.values()) == {"history_search"}:
-            # The search is local and free, and small models rarely ask for it
-            # when the article reads as complete, so do not spend a call asking.
-            analysis = item.processing.analysis if item.processing else None
-            query = f"{item.title} {analysis.summary if analysis else ''}".strip()
-            return [
-                await self.tools.execute(
-                    request_id="tool-1",
-                    block_id=next(block_id for block_id, tools in allowed.items() if tools),
-                    tool="history_search",
-                    arguments={"query": query},
-                    current_item=item,
-                )
-            ]
 
         def validate_tool_plan(plan: ToolPlan) -> None:
             for request in plan.tool_requests[:MAX_TOOL_REQUESTS]:
@@ -323,26 +326,70 @@ class ContentEnricher:
             for request in self._requests_to_run(plan):
                 self.tools.validate_arguments(request.tool, request.arguments)
 
-        plan = await self._complete_model(
-            ToolPlan,
-            system=tool_planning_prompt(profile.definition.enrichment.blocks),
-            user=context,
-            error_message="Invalid enrichment tool plan",
-            validator=validate_tool_plan,
-        )
+        requests = []
+        if set().union(*allowed.values()) != {"history_search"}:
+            plan = await self._complete_model(
+                ToolPlan,
+                system=tool_planning_prompt(profile.definition.enrichment.blocks),
+                user=context,
+                error_message="Invalid enrichment tool plan",
+                validator=validate_tool_plan,
+            )
+            requests = self._requests_to_run(plan)
+        requests += self._default_history_request(item, allowed, requests)
 
         results = []
-        for request in self._requests_to_run(plan):
-            results.append(
-                await self.tools.execute(
-                    request_id=f"tool-{len(results) + 1}",
-                    block_id=request.block_id,
-                    tool=request.tool,
-                    arguments=request.arguments,
-                    current_item=item,
-                )
+        for request in requests:
+            result = await self.tools.execute(
+                request_id=f"tool-{len(results) + 1}",
+                block_id=request.block_id,
+                tool=request.tool,
+                arguments=request.arguments,
+                current_item=item,
             )
+            if result.tool == "history_search" and result.results:
+                result = await self._keep_related_history(item, result)
+            results.append(result)
         return results
+
+    async def _keep_related_history(self, item: ContentItem, result: ToolResult) -> ToolResult:
+        """Drop earlier stories that only share a field, company, or tool with this one.
+
+        Small models cite whatever they are given while writing, but judge the
+        relationship well when asked nothing else.
+        """
+        try:
+            answer = await self._complete_model(
+                EarlierCoverage,
+                system=EARLIER_COVERAGE_PROMPT,
+                user=earlier_coverage_input(item, result),
+                error_message="Invalid earlier coverage check",
+            )
+        except ValueError as exc:
+            logger.warning("Ignoring earlier coverage for %s: %s", item.id, exc)
+            return replace(result, results=[])
+        related = {story.id.strip() for story in answer.earlier_stories if story.related}
+        return replace(result, results=[
+            entry for index, entry in enumerate(result.results, start=1) if str(index) in related
+        ])
+
+    @staticmethod
+    def _default_history_request(
+        item: ContentItem, allowed: dict[str, set[str]], requests: list[ToolRequest]
+    ) -> list[ToolRequest]:
+        """Search earlier digests even when the model did not ask for it.
+
+        The search is local and free, and small models rarely request it when
+        the article reads as complete.
+        """
+        block_id = next((key for key, tools in allowed.items() if "history_search" in tools), None)
+        if block_id is None or any(request.tool == "history_search" for request in requests):
+            return []
+        analysis = item.processing.analysis if item.processing else None
+        query = f"{item.title} {analysis.summary if analysis else ''}".strip()
+        return [ToolRequest(
+            block_id=block_id, tool="history_search", arguments={"query": query}, purpose="Find earlier coverage",
+        )]
 
     @staticmethod
     def _requests_to_run(plan: ToolPlan) -> list[ToolRequest]:
