@@ -25,6 +25,12 @@ _ITEM = re.compile(
     re.MULTILINE,
 )
 _TAGS = re.compile(r"^\*\*(?:Tags|标签|태그)\*\*[:：]\s*(.*)$", re.MULTILINE)
+_SOURCE_LINE = re.compile(r"[a-z_]+ · [^\n]*")
+# What follows the content blocks: references, then a label with its colon outside the bold.
+_AFTER_BLOCKS = re.compile(r"^(?:<details>|\*\*[^*\n]+\*\*[:：])", re.MULTILINE)
+# A block's bold lead-in, e.g. **「배경」** or **Background:**
+# (U+2069 ends a left-to-right title in a right-to-left digest).
+_BLOCK_LEAD = re.compile(r"^\*\*(?:「.*?」|[^*\n]*[:.?!؟؛…]\u2069?)\*\*\s*", re.MULTILINE)
 _WORDS = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)*[+#]*|[\u3400-\u9fff]+|[\uac00-\ud7a3]+")
 _STOP_WORDS = set("a an and are as at be by for from in is it of on or the to was with".split())
 # Korean particles and verb endings, as the bigrams (or lone syllables) they produce.
@@ -49,6 +55,19 @@ def _tokenize(text: str) -> list[str]:
         elif word not in _STOP_WORDS:
             terms.append(word)
     return terms
+
+
+def _block_text(body: str) -> str:
+    """Return the content of a story that opens with its source line, not a summary.
+
+    Profiles without a primary block, such as tech-blog, publish all of their
+    content as titled blocks.
+    """
+    source_line = _SOURCE_LINE.match(body)
+    if not source_line:
+        return ""
+    blocks = _AFTER_BLOCKS.split(body[source_line.end():], maxsplit=1)[0]
+    return " ".join(_BLOCK_LEAD.sub("", blocks).split())
 
 
 def _url_key(url: str) -> str:
@@ -89,8 +108,9 @@ def _read_entries(directory: Path) -> list[HistoryEntry]:
             summary = re.split(r"\n\s*\n", body, maxsplit=1)[0]
             # Only the leading main summary is evidence. Exclude background,
             # previous history callbacks, comments, and reference lists.
-            if summary.startswith(("#", "<", "*")) or re.match(r"^[a-z_]+ · ", summary):
-                summary = ""
+            # Without a main summary, the blocks are the story itself.
+            if summary.startswith(("#", "<", "*")) or _SOURCE_LINE.match(summary):
+                summary = _block_text(body)
             title, url = _plain_text(heading[1]), html.unescape(heading[2])
             summary = _plain_text(summary)
             if is_headline_only_note(summary):

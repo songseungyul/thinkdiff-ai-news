@@ -8,6 +8,7 @@ import pytest
 from src.ai.enricher import ContentEnricher
 from src.ai.summarizer import DailySummarizer
 from src.models import (
+    ArtifactSource,
     ClassificationResult,
     ContentAnalysis,
     ContentArtifact,
@@ -286,3 +287,34 @@ def test_search_skips_stories_published_as_a_headline_only(tmp_path, language):
     results = search(HistorySearchTool(tmp_path), "Atlas guide")
 
     assert [result["url"] for result in results] == ["https://example.com/Read"]
+
+
+@pytest.mark.parametrize("language", ["ko", "en", "zh", "ru", "ar"])
+def test_search_reads_the_blocks_of_a_story_without_a_main_summary(tmp_path, language):
+    item = ContentItem(
+        id="rss:example:blog",
+        source_type=SourceType.RSS,
+        title="Atlas engineering",
+        url="https://example.com/blog",
+        published_at=datetime(2026, 4, 1, tzinfo=timezone.utc),
+        processing=ProcessingResult(
+            classification=ClassificationResult(profile="tech-blog", method="source_override"),
+            analysis=ContentAnalysis(score=8, reason="Post", summary="Atlas", tags=["Quokka"]),
+            artifacts={language: ContentArtifact(
+                language=language,
+                title="Atlas engineering",
+                blocks=[
+                    ContentBlock(id="background", title="Heading1", content="Batches stalled."),
+                    ContentBlock(id="solution", title="Heading2?", content="Atlas splits **large** batches."),
+                ],
+                sources=[ArtifactSource(id="tool-1-1", title="Zephyr", url="https://example.com/z", tool="web_search")],
+            )},
+        ),
+    )
+    digest = asyncio.run(DailySummarizer().generate_summary([item], "2026-04-01", 1, language=language))
+    (tmp_path / f"horizon-2026-04-01-{language}.md").write_text(digest, encoding="utf-8")
+
+    text = search(HistorySearchTool(tmp_path), "stalled batches")[0]["text"].split("Archived summary: ")[1]
+
+    assert "Batches stalled." in text and "batches." in text
+    assert not any(word in text for word in ("Heading", "Zephyr", "Quokka", "rss"))
