@@ -26,6 +26,7 @@ from src.models import (
 )
 from src.ai.summarizer import DailySummarizer
 from src.ai.enricher import EnrichmentBatchResult
+from src.common.dates import digest_today
 from src.mcp import horizon_adapter
 from src.mcp.server import hz_get_metrics
 from src.mcp.errors import HorizonMcpError
@@ -588,7 +589,7 @@ def test_generate_summary_persists_informative_empty_summary(tmp_path: Path) -> 
         )
     )
 
-    date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    date_str = digest_today().isoformat()
     expected = asyncio.run(
         DailySummarizer().generate_summary([], date_str, 1, language="en")
     )

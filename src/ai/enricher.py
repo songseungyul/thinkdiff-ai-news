@@ -20,7 +20,7 @@ from tenacity import retry, retry_if_exception_type, retry_if_not_exception_type
 
 from .client import AIClient
 from .errors import AIProviderUnavailableError
-from .localization import normalize_language
+from .localization import headline_only_note, normalize_language
 from .prompting.enrichment import (
     MAX_TOOL_REQUESTS,
     artifact_language_suffix,
@@ -30,6 +30,7 @@ from .prompting.enrichment import (
     tool_results_text,
 )
 from .utils import gather_ai_tasks, parse_json_response
+from ..extractors.google_news import HEADLINE_ONLY_KEY
 from ..models import ArtifactSource, ContentArtifact, ContentBlock, ContentItem
 from ..processing.profiles import LoadedProfile, ProfileBlock, ProfileRegistry
 from ..processing.tools import ToolRegistry, ToolResult
@@ -201,6 +202,12 @@ class ContentEnricher:
         profile = self.profiles.get(item.processing.classification.profile)
         for language in self.languages:
             item.processing.artifacts.pop(language, None)
+        if item.metadata.get(HEADLINE_ONLY_KEY):
+            # Asked to explain a bare headline, the model invents the details.
+            item.processing.artifacts.update(
+                (language, self._headline_artifact(item, profile, language)) for language in self.languages
+            )
+            return
         context = item_context(item, profile, include_content=True)
         tool_results = await self._plan_and_execute_tools(item, profile, context)
         sources = self._sources_from_tool_results(tool_results)
@@ -227,6 +234,18 @@ class ContentEnricher:
                 generated, profile, language, sources
             )
         item.processing.artifacts.update(artifacts)
+
+    @staticmethod
+    def _headline_artifact(item: ContentItem, profile: LoadedProfile, language: str) -> ContentArtifact:
+        """Publish a headline as is, saying that nothing more was read."""
+        blocks = profile.definition.enrichment.blocks
+        primary = next((block for block in blocks if block.primary), blocks[0])
+        note = headline_only_note(language)
+        return ContentArtifact(
+            language=language,
+            title=item.title,
+            blocks=[ContentBlock(id=primary.id, title=note, content=note, primary=True)],
+        )
 
     @staticmethod
     def _localized_artifact(

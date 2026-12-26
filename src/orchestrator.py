@@ -6,10 +6,14 @@ from functools import cached_property
 from pathlib import Path
 from typing import List, Optional
 
+import httpx
 from rich.console import Console
 
 from .cli.icons import get_icons
 from .cli.summary import RunSummary
+from .common.dates import digest_today
+from .extractors import ExtractorRegistry
+from .extractors.google_news import is_google_news_article, read_google_news_articles
 from .models import Config, ContentItem
 from .storage.manager import StorageManager
 from .services.publisher import DigestPublisher
@@ -120,7 +124,7 @@ class HorizonOrchestrator:
             published = await self.publisher.publish(
                 selected.items,
                 total_fetched=report.total_fetched,
-                date=datetime.now(timezone.utc).date().isoformat(),
+                date=digest_today().isoformat(),
             )
             summary.publication(published)
         except Exception as exc:
@@ -229,6 +233,7 @@ class HorizonOrchestrator:
         self.console.print(
             f"{self.icons['enrich']} Enriching with background knowledge..."
         )
+        await self._read_google_news_articles(items)
         ai_client = self.ai_client
         enricher = ContentEnricher(
             ai_client,
@@ -249,6 +254,20 @@ class HorizonOrchestrator:
             )
         self.console.print("")
         return result
+
+    async def _read_google_news_articles(self, items: List[ContentItem]) -> None:
+        """Fetch the articles that Google News feeds only gave a headline for."""
+        if not any(is_google_news_article(str(item.url)) for item in items):
+            return
+        extractor = ExtractorRegistry(self.config.extractors).get("trafilatura")
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            read, total = await read_google_news_articles(items, client, extractor)
+        color = "green" if read == total else "yellow"
+        self.console.print(
+            f"   [{color}]Read {read}/{total} Google News articles"
+            + ("" if read == total else "; the rest are published as headlines only")
+            + f"[/{color}]"
+        )
 
     async def analyze_items(self, items: List[ContentItem]) -> List[ContentItem]:
         """Analyze content items with AI.

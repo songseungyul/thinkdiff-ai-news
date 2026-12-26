@@ -15,6 +15,7 @@ from rich.console import Console
 
 from ..ai.summarizer import DailySummarizer
 from ..ai.errors import AIProviderUnavailableError
+from ..common.dates import digest_today
 from ..models import AIProvider, Config, ContentItem, configured_models
 from ..orchestrator import HorizonOrchestrator
 from ..processing import ProfileRegistry
@@ -583,7 +584,7 @@ class HorizonPipelineService:
         summarizer: DailySummarizer,
         storage: StorageManager | None,
     ) -> dict[str, Any]:
-        date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        date_str = digest_today().isoformat()
         summary = await summarizer.generate_summary(
             items,
             date_str,
