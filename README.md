@@ -25,6 +25,7 @@
 
 | 분야 | 주요 소스 |
 |---|---|
+| **의료 AI · 헬스케어** | 데일리메디, 청년의사, 메디게이트뉴스, 국내 의료 AI 뉴스, STAT Health Tech |
 | **AI / LLM / 에이전트** | Simon Willison, vLLM Blog, GitHub 릴리스(`vllm`), Hacker News |
 | **개발 도구 / 오픈소스** | GitHub Trending Daily, GitHub 릴리스(`uv`), GeekNews |
 | **웹 / 소프트웨어 엔지니어링** | Sean Goedecke, Hacker News, GeekNews |

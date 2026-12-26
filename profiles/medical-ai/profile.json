@@ -1,0 +1,38 @@
+{
+  "id": "medical-ai",
+  "name": "Medical AI & Healthcare",
+  "display_names": {
+    "ko": "의료 AI · 헬스케어",
+    "en": "Medical AI & Healthcare",
+    "zh": "医疗 AI 与健康科技"
+  },
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "content": {
+    "analysis_max_chars": 4000,
+    "enrichment_max_chars": 8000,
+    "sampling": "prefix"
+  },
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary",
+        "type": "section",
+        "tools": [],
+        "primary": true
+      },
+      {
+        "id": "background",
+        "type": "section",
+        "tools": []
+      },
+      {
+        "id": "impact",
+        "type": "section",
+        "tools": [],
+        "optional": true
+      }
+    ]
+  }
+}
