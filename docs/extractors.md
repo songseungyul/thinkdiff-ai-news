@@ -161,4 +161,8 @@ Each extracted entry is one Extract API page read. A page that gives no text is 
 
 Google News RSS entries contain only a headline and link to an intermediate page. No setting is needed: after selection, Horizon looks up the publisher's URL for the chosen stories and extracts the article with `trafilatura`. For YouTube results it reads the uploader's description instead. Do not set `content_extractor` on a Google News feed; it would only fetch the intermediate page.
 
+If another source in the same profile delivers a story with the same headline, the Google News copy is dropped before scoring.
+
+To follow a YouTube channel, prefer its own feed, `https://www.youtube.com/feeds/videos.xml?channel_id=<ID>`. It includes the uploader's description, so no lookup is needed. Videos with almost no description are published as a headline only.
+
 A story whose article cannot be read is published as its headline with a note, without an AI summary, because summarizing a headline alone invites invented details. The lookup relies on an undocumented, rate-limited Google endpoint. Horizon stops looking up articles for the rest of the run once Google answers 429. If no article is ever read, that endpoint has probably changed.

@@ -10,6 +10,8 @@ import feedparser
 import httpx
 import pytest
 
+from src.extractors.google_news import HEADLINE_ONLY_KEY
+from src.extractors.youtube import DESCRIPTION_LABEL
 from src.models import RSSSourceConfig
 from src.scrapers.rss import RSSScraper
 
@@ -721,3 +723,15 @@ def test_feed_http_error_redacts_expanded_query_credentials(monkeypatch) -> None
     assert result.failures["Private"].startswith("HTTPStatusError:")
     assert "403" in result.failures["Private"]
     assert "s3cr3t-value" not in result.failures["Private"]
+
+@pytest.mark.parametrize("description,headline_only", [("How the workflow is set up. " * 6, False), ("#AI", True)])
+def test_youtube_feeds_carry_a_labelled_description_or_only_a_headline(description, headline_only) -> None:
+    feed = _FEED.replace("https://example.com/item-1", "https://www.youtube.com/watch?v=abc").replace(
+        "Short summary from feed.", description
+    )
+    source = RSSSourceConfig(name="Channel", url="https://www.youtube.com/feeds/videos.xml?channel_id=UC1")
+
+    item = asyncio.run(RSSScraper([source], _make_feed_client(feed)).fetch(_SINCE)).items[0]
+
+    assert item.metadata.get(HEADLINE_ONLY_KEY, False) is headline_only
+    assert item.content.startswith(DESCRIPTION_LABEL) is not headline_only

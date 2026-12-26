@@ -2,9 +2,12 @@ import asyncio
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock
 
+import pytest
+
 from src.models import Comment, ContentItem, RSSSourceConfig, SourceType
 from src.orchestrator import HorizonOrchestrator
 from src.processing.content import render_comments
+from src.processing.deduplication import merge_cross_source_duplicates
 from src.scrapers.base import URL_IS_FALLBACK_KEY
 from src.scrapers.rss import RSSScraper
 
@@ -336,3 +339,23 @@ def test_linkless_rss_entries_stay_separate_through_the_merge() -> None:
         "Fourth note",
     ]
     assert len({entry.id for entry in merged}) == 4
+
+
+@pytest.mark.parametrize("google_title,profile,kept", [
+    ("클로드 코드 습관 10가지 — 플랜 모드 - YouTube", "ai-practical", ["direct"]),
+    ("클로드 코드 습관 11가지 — 플랜 모드 - YouTube", "ai-practical", ["google", "direct"]),
+    ("클로드 코드 습관 10가지 — 플랜 모드 - YouTube", "tech-news", ["google", "direct"]),
+])
+def test_google_news_copy_of_a_directly_fetched_story_is_dropped(google_title, profile, kept) -> None:
+    def story(name, title, url, route):
+        return ContentItem(
+            id=name, source_type=SourceType.RSS, title=title, url=url, profile=route,
+            published_at=datetime(2026, 4, 1, tzinfo=timezone.utc),
+        )
+
+    result = merge_cross_source_duplicates([
+        story("google", google_title, "https://news.google.com/rss/articles/CBMiAbc?oc=5", profile),
+        story("direct", "클로드 코드 습관 10가지 – 플랜 모드", "https://www.youtube.com/watch?v=abc", "ai-practical"),
+    ])
+
+    assert [item.id for item in result] == kept

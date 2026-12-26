@@ -1,5 +1,7 @@
 """Deterministic normalization for localized AI output."""
 
+from collections.abc import Iterable
+from datetime import date
 import re
 import unicodedata
 
@@ -241,6 +243,26 @@ def headline_only_note(language: str) -> str:
 
 def is_headline_only_note(text: str) -> bool:
     return text.strip() in _HEADLINE_ONLY_NOTES.values()
+
+
+# How prose names an earlier digest, and the note added when it does not.
+_DIGEST_MENTIONS = {
+    "ko": (r"{dt.month}월\s*{dt.day}일.{{0,6}}(?:브리핑|다이제스트|일보)", "{dt.month}월 {dt.day}일", " ({dates} 브리핑)"),
+    "zh": (r"{dt.month}\s*月\s*{dt.day}\s*日.{{0,6}}(?:日报|简报)", "{dt.month}月{dt.day}日", "（{dates}日报）"),
+    "en": (r"{dt:%b}\w*\.? {dt.day}\b.{{0,12}}(?:digest|briefing)", "{dt:%B} {dt.day}", " ({dates} digest)"),
+}
+_DIGEST_MENTION_FALLBACK = (r"{dt:%Y-%m-%d}", "{dt:%Y-%m-%d}", " (Horizon, {dates})")
+
+
+def date_earlier_digests(text: str, dates: Iterable[date], language: str) -> str:
+    """Name the date of every cited digest that the text does not already date."""
+    base = language.replace("_", "-").split("-")[0].lower()
+    mention, date_format, note = _DIGEST_MENTIONS.get(base, _DIGEST_MENTION_FALLBACK)
+    missing = [
+        date_format.format(dt=day) for day in sorted(set(dates))
+        if not re.search(mention.format(dt=day), text, re.IGNORECASE)
+    ]
+    return text.rstrip() + note.format(dates=", ".join(missing)) if missing else text
 
 
 def get_labels(language: str) -> dict[str, str]:

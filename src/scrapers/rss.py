@@ -19,6 +19,8 @@ import feedparser
 from .base import URL_IS_FALLBACK_KEY, BaseScraper, FetchResult
 from .. import __version__
 from ..extractors import ExtractorRegistry
+from ..extractors.google_news import HEADLINE_ONLY_KEY, MIN_ARTICLE_CHARS
+from ..extractors.youtube import DESCRIPTION_LABEL, is_youtube_video
 from ..models import ContentItem, SourceType, RSSSourceConfig
 
 logger = logging.getLogger(__name__)
@@ -281,6 +283,12 @@ class RSSScraper(BaseScraper):
                     # The URL is the feed's, not the entry's: equal URLs must not
                     # make cross-source deduplication merge different entries.
                     metadata[URL_IS_FALLBACK_KEY] = True
+                if is_youtube_video(item_url):
+                    # A channel feed carries the uploader's description, not the video.
+                    if content and len(content) >= MIN_ARTICLE_CHARS:
+                        content = f"{DESCRIPTION_LABEL}\n{content}"
+                    else:
+                        metadata[HEADLINE_ONLY_KEY] = True
 
                 result.items.append(ContentItem(
                     id=self._generate_id("rss", feed_id, entry_hash),

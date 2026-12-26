@@ -379,7 +379,8 @@ The built-in `tech-news` profile uses history in its existing `background` block
 Its prompt requires a direct predecessor, follow-up, or concrete change, limits
 historical references to two, and discards candidates connected only by a broad
 topic or company name. Results are candidates, not proof of a relationship:
-block generation still decides whether to use the ones that pass the check.
+block generation still decides whether to use the ones that pass the check. When a
+block cites an earlier digest without naming its date, Horizon appends the date.
 
 To try it, keep past Markdown digests in the same data directory used by the
 next run. CLI `--data-dir` and the existing Docker data mount are respected. MCP

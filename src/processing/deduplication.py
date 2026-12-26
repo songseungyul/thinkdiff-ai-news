@@ -1,9 +1,11 @@
 """Cross-source URL matching and merging of AI-identified topic groups."""
 
+import re
 from collections import defaultdict
 from collections.abc import Callable
 from urllib.parse import unquote_plus, urlsplit
 
+from ..extractors.google_news import is_google_news_article
 from ..models import ContentItem
 from ..scrapers.base import URL_IS_FALLBACK_KEY
 from .content import comment_identity
@@ -70,19 +72,48 @@ def merge_content(primary: ContentItem, dup: ContentItem) -> None:
             primary.comments.append(comment.model_copy(deep=True))
 
 
+def _requested_route(item: ContentItem) -> str | tuple[str, ...]:
+    if isinstance(item.profile, list):
+        return tuple(profile.strip() for profile in item.profile)
+    return (item.profile or "auto").strip() or "auto"
+
+
+def _headline_key(title: str) -> str:
+    return re.sub(r"[\W_]+", "", title).casefold()
+
+
+def _drop_google_news_copies(items: list[ContentItem]) -> list[ContentItem]:
+    """Drop Google News headlines that another source delivers in full.
+
+    Google News links hide the publisher URL, so URL matching misses them. Their
+    titles end in " - Publisher". Very short headlines are too ambiguous to match.
+    """
+    direct = {
+        (_headline_key(item.title), _requested_route(item))
+        for item in items if not is_google_news_article(str(item.url))
+    }
+
+    def is_copy(item: ContentItem) -> bool:
+        headline = _headline_key(item.title.rpartition(" - ")[0])
+        return (
+            is_google_news_article(str(item.url))
+            and len(headline) >= 10
+            and (headline, _requested_route(item)) in direct
+        )
+
+    return [item for item in items if not is_copy(item)]
+
+
 def merge_cross_source_duplicates(items: list[ContentItem]) -> list[ContentItem]:
     """Group by URL and requested profile route, leaving the inputs untouched."""
+    items = _drop_google_news_copies(items)
     url_groups: dict[tuple[object, ...], list[ContentItem]] = defaultdict(list)
     for position, item in enumerate(items):
         if item.metadata.get(URL_IS_FALLBACK_KEY):
             # A stand-in URL (e.g. a feed URL) does not identify the entry.
             url_groups[("fallback-url", position)].append(item)
             continue
-        if isinstance(item.profile, list):
-            route: str | tuple[str, ...] = tuple(p.strip() for p in item.profile)
-        else:
-            route = (item.profile or "auto").strip() or "auto"
-        url_groups[(_deduplication_url_key(str(item.url)), route)].append(item)
+        url_groups[(_deduplication_url_key(str(item.url)), _requested_route(item))].append(item)
 
     merged = []
     for group in url_groups.values():

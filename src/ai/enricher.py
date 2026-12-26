@@ -5,6 +5,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field, replace
+from datetime import date
 from typing import Any, Callable, Optional, TypeVar
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
@@ -21,7 +22,7 @@ from tenacity import retry, retry_if_exception_type, retry_if_not_exception_type
 
 from .client import AIClient
 from .errors import AIProviderUnavailableError
-from .localization import headline_only_note, normalize_language
+from .localization import date_earlier_digests, headline_only_note, normalize_language
 from .prompting.enrichment import (
     EARLIER_COVERAGE_PROMPT,
     MAX_TOOL_REQUESTS,
@@ -228,6 +229,11 @@ class ContentEnricher:
         context = item_context(item, profile, include_content=True)
         tool_results = await self._plan_and_execute_tools(item, profile, context)
         sources = self._sources_from_tool_results(tool_results)
+        digest_dates = {
+            f"{result.request_id}-{index}": date.fromisoformat(entry["digest_date"])
+            for result in tool_results if result.tool == "history_search"
+            for index, entry in enumerate(result.results, start=1)
+        }
 
         # Keep the article and evidence in the user message. Only the suffix
         # changes across languages, so providers can reuse the entire prefix.
@@ -248,7 +254,7 @@ class ContentEnricher:
                 validator=validate,
             )
             artifacts[language] = self._localized_artifact(
-                generated, profile, language, sources
+                generated, profile, language, sources, digest_dates
             )
         item.processing.artifacts.update(artifacts)
 
@@ -270,6 +276,7 @@ class ContentEnricher:
         profile: LoadedProfile,
         language: str,
         sources: dict[str, ArtifactSource],
+        digest_dates: dict[str, date],
     ) -> ContentArtifact:
         by_id = {block.id: block for block in generated.blocks}
         blocks = []
@@ -281,6 +288,8 @@ class ContentEnricher:
             block.primary = configured.primary
             block.title = normalize_language(block.title, language)
             block.content = normalize_language(_LEAKED_EVIDENCE.sub("", block.content), language)
+            cited_dates = [digest_dates[ref] for ref in block.source_refs if ref in digest_dates]
+            block.content = date_earlier_digests(block.content, cited_dates, language)
             referenced.update(block.source_refs)
             blocks.append(block)
         return ContentArtifact(

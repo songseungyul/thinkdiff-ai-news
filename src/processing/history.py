@@ -217,6 +217,7 @@ class HistorySearchTool:
             seen.add(key)
             results.append({
                 "title": f"{entry.digest_date.isoformat()} — {entry.title}",
+                "digest_date": entry.digest_date.isoformat(),
                 "url": entry.url,
                 "text": (
                     f"Horizon archive: {entry.filename}. "

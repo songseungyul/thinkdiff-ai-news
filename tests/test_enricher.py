@@ -1,6 +1,6 @@
 import asyncio
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from src.ai.enricher import ContentEnricher
+from src.ai.localization import date_earlier_digests
 from src.models import (
     ClassificationResult,
     ContentAnalysis,
@@ -564,6 +565,9 @@ def test_history_search_reuses_one_call_for_both_languages(tmp_path, monkeypatch
         assert artifact.sources[0].url == "https://example.com/preview"
         assert artifact.sources[0].title.startswith("2026-04-01")
         assert artifact.blocks[-1].source_refs == ["tool-1-1"]
+    # The text already names the date in English; the other language gets it added.
+    assert item.processing.artifacts["en"].blocks[-1].content.endswith("batch configuration.")
+    assert item.processing.artifacts["zh"].blocks[-1].content.endswith("（4月1日日报）")
 
 
 def test_history_only_profile_searches_without_planning(tmp_path):
@@ -663,3 +667,18 @@ def test_evidence_ids_are_removed_from_the_prose(written, published):
     )
 
     assert artifact.blocks[-1].content == published
+
+
+@pytest.mark.parametrize("language,text,expected", [
+    ("ko", "0.36.0은 FP8을 지원했습니다.", "0.36.0은 FP8을 지원했습니다. (12월 5일, 12월 25일 브리핑)"),
+    ("ko", "12월 5일 브리핑과 12월 25일의 브리핑에서 다뤘습니다.", None),
+    ("ko", "12월 5일 브리핑에서 다뤘고 12월 25일 출시됐습니다.",
+     "12월 5일 브리핑에서 다뤘고 12월 25일 출시됐습니다. (12월 25일 브리핑)"),
+    ("en", "The December 5 digest covered it.", "The December 5 digest covered it. (December 25 digest)"),
+    ("zh", "旧版已支持。", "旧版已支持。（12月5日, 12月25日日报）"),
+    ("fr", "Déjà couvert.", "Déjà couvert. (Horizon, 2026-12-05, 2026-12-25)"),
+])
+def test_cited_digests_are_always_dated(language, text, expected):
+    dates = [date(2026, 12, 25), date(2026, 12, 5), date(2026, 12, 25)]
+    assert date_earlier_digests(text, dates, language) == (expected or text)
+    assert date_earlier_digests(text, [], language) == text
