@@ -41,9 +41,25 @@
     });
   }
 
-  /** Set up EN/中文 language toggle as a page-level control */
+  /** Set up language toggle only when multiple language sections exist */
   function setupLanguageToggle() {
-    // Create toggle buttons
+    var zhSection = document.getElementById('lang-zh');
+    var enSection = document.getElementById('lang-en');
+    var koSection = document.getElementById('lang-ko');
+
+    // Single-language Korean site: no need to show EN/中文 toggle
+    if (koSection && !zhSection && !enSection) {
+      koSection.classList.remove('hidden');
+      return;
+    }
+
+    // Article page ending in -ko: keep single-language clean
+    var path = window.location.pathname.replace(/\/$/, '');
+    if (/-ko(?:\.html)?$/.test(path) && !zhSection && !enSection) {
+      return;
+    }
+
+    // Create toggle buttons for multi-language sites
     var toggle = document.createElement('div');
     toggle.className = 'lang-toggle';
 
@@ -58,10 +74,8 @@
     toggle.appendChild(btnEn);
     toggle.appendChild(btnZh);
 
-    // Insert at top of body
     document.body.insertBefore(toggle, document.body.firstChild);
 
-    // Read saved preference, default to zh
     var saved = null;
     try { saved = localStorage.getItem('horizon-lang'); } catch (e) { /* noop */ }
     var currentLang = saved === 'en' ? 'en' : 'zh';
@@ -76,10 +90,6 @@
       }
     }
 
-    // Index page: toggle lang-section visibility
-    var zhSection = document.getElementById('lang-zh');
-    var enSection = document.getElementById('lang-en');
-
     function showSection(lang) {
       if (!zhSection || !enSection) return;
       if (lang === 'en') {
@@ -91,14 +101,13 @@
       }
     }
 
-    // Article page: redirect to the other language version
     function switchArticleLang(lang) {
-      var path = window.location.pathname;
+      var p = window.location.pathname;
       var target = null;
-      if (lang === 'en' && /-zh(?:\.html)?$/.test(path.replace(/\/$/, ''))) {
-        target = path.replace(/-zh(\.html)?$/, '-en$1').replace(/-zh\/$/, '-en/');
-      } else if (lang === 'zh' && /-en(?:\.html)?$/.test(path.replace(/\/$/, ''))) {
-        target = path.replace(/-en(\.html)?$/, '-zh$1').replace(/-en\/$/, '-zh/');
+      if (lang === 'en' && /-zh(?:\.html)?$/.test(p.replace(/\/$/, ''))) {
+        target = p.replace(/-zh(\.html)?$/, '-en$1').replace(/-zh\/$/, '-en/');
+      } else if (lang === 'zh' && /-en(?:\.html)?$/.test(p.replace(/\/$/, ''))) {
+        target = p.replace(/-en(\.html)?$/, '-zh$1').replace(/-en\/$/, '-zh/');
       }
       if (target) window.location.href = target;
     }
@@ -117,7 +126,6 @@
     btnEn.addEventListener('click', function () { setLang('en'); });
     btnZh.addEventListener('click', function () { setLang('zh'); });
 
-    // Initialize
     updateButtons(currentLang);
     if (zhSection && enSection) {
       showSection(currentLang);
