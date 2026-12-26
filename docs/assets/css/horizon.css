@@ -294,6 +294,36 @@ a {
   background: linear-gradient(180deg, rgba(45, 212, 191, 0.08), transparent 70%), var(--surface);
 }
 
+.domain-tile.is-practical {
+  border-color: rgba(217, 119, 87, 0.34);
+  background: linear-gradient(180deg, rgba(217, 119, 87, 0.06), transparent 70%), var(--surface);
+}
+
+[data-theme="dark"] .domain-tile.is-practical {
+  border-color: rgba(229, 138, 107, 0.3);
+  background: linear-gradient(180deg, rgba(229, 138, 107, 0.09), transparent 70%), var(--surface);
+}
+
+.domain-icon.is-prac {
+  background: rgba(217, 119, 87, 0.13);
+  color: #b85636;
+}
+
+[data-theme="dark"] .domain-icon.is-prac {
+  background: rgba(229, 138, 107, 0.16);
+  color: #f4a58a;
+}
+
+.domain-badge.is-prac {
+  background: rgba(217, 119, 87, 0.13);
+  color: #b85636;
+}
+
+[data-theme="dark"] .domain-badge.is-prac {
+  background: rgba(229, 138, 107, 0.16);
+  color: #f4a58a;
+}
+
 .domain-tile-top {
   display: flex;
   align-items: center;
