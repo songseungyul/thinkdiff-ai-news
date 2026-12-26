@@ -69,10 +69,14 @@ class HorizonOrchestrator:
 
     @cached_property
     def analyzer(self) -> ContentAnalyzer:
+        # An item has one set of tags, so digests in several languages share English ones.
+        languages = self.config.ai.languages
+        tag_language = languages[0] if len(languages) == 1 and languages[0] != "en" else None
         return ContentAnalyzer(
             self.ai_client, self.profiles, console=self.console,
             concurrency=self.config.ai.analysis_concurrency,
             throttle_sec=self.config.ai.throttle_sec,
+            tag_language=tag_language,
         )
 
     async def run(self, force_hours: Optional[int] = None) -> None:

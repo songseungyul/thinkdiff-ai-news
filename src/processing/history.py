@@ -24,8 +24,13 @@ _ITEM = re.compile(
     re.MULTILINE,
 )
 _TAGS = re.compile(r"^\*\*(?:Tags|标签|태그)\*\*[:：]\s*(.*)$", re.MULTILINE)
-_WORDS = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)*[+#]*|[\u3400-\u9fff]+")
+_WORDS = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)*[+#]*|[\u3400-\u9fff]+|[\uac00-\ud7a3]+")
 _STOP_WORDS = set("a an and are as at be by for from in is it of on or the to was with".split())
+# Korean particles and verb endings, as the bigrams (or lone syllables) they produce.
+_STOP_WORDS |= set(
+    "은 는 이 가 을 를 의 에 로 와 과 도 으로 에서 에게 부터 까지 습니 니다 했습 됩니 합니 입니 있습 었습 "
+    "하는 하고 하며 하여 되는 위한 위해 통해 대한 대해".split()
+)
 
 
 def _plain_text(text: str) -> str:
@@ -34,11 +39,12 @@ def _plain_text(text: str) -> str:
 
 
 def _tokenize(text: str) -> list[str]:
-    """Use Latin words and overlapping Chinese bigrams, without a segmenter."""
+    """Use Latin words and overlapping Chinese or Korean bigrams, without a segmenter."""
     terms = []
     for word in _WORDS.findall(text.casefold()):
-        if "\u3400" <= word[0] <= "\u9fff" and len(word) > 1:
-            terms.extend(word[index:index + 2] for index in range(len(word) - 1))
+        if len(word) > 1 and ("\u3400" <= word[0] <= "\u9fff" or "\uac00" <= word[0] <= "\ud7a3"):
+            bigrams = (word[index:index + 2] for index in range(len(word) - 1))
+            terms.extend(bigram for bigram in bigrams if bigram not in _STOP_WORDS)
         elif word not in _STOP_WORDS:
             terms.append(word)
     return terms

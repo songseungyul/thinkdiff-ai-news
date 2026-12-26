@@ -441,3 +441,21 @@ def test_analyze_batch_logs_provider_error_after_retries(monkeypatch, caplog):
     assert item.processing.analysis.reason == "Analysis failed"
     assert "Error code: 403 - model not enabled for this key" in caplog.text
     assert "RetryError" not in caplog.text
+
+
+@pytest.mark.parametrize("languages,expected", [
+    (["ko"], "write every tag in Korean"),
+    (["fr"], "write every tag in language `fr`"),
+    (["en"], None),
+    (["ko", "en"], None),
+])
+def test_tags_follow_a_single_digest_language(languages, expected):
+    from src.models import AIConfig, Config, SourcesConfig
+    from src.orchestrator import HorizonOrchestrator
+
+    ai = AIConfig(provider="openai", model="test", api_key_env="TEST_API_KEY", languages=languages)
+    orchestrator = HorizonOrchestrator(Config(ai=ai, sources=SourcesConfig()), SimpleNamespace(), profiles=PROFILES)
+    orchestrator.ai_client = SimpleNamespace()
+    prompt = analysis_system_prompt(PROFILES.get("tech-news"), orchestrator.analyzer.tag_language)
+
+    assert expected in prompt if expected else "# Tag language" not in prompt

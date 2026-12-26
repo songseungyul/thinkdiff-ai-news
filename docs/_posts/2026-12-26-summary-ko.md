@@ -49,7 +49,7 @@ rss · 청년의사 \(산업\) · 12월 25일 06:36
 
 **「임상 현장 적용 및 관리」** 대학병원 의료진은 4주 1회 투여 주기와 단계적 증량 프로토콜을 수립해야 하며, 특히 ARIA-E\(부종을 동반한 아밀로이드 관련 영상 이상\) 발생 관리를 위한 정기적인 MRI 모니터링 및 환자 교육 프로세스 구축이 필요합니다.
 
-**태그**: `#Clinical Policy`, `#Medical News`, `#Neurology`, `#Drug Approval`
+**태그**: `#의료 정책`, `#의료 소식`, `#신경과`, `#의약품 허가`
 
 ---
 
@@ -64,7 +64,7 @@ rss · 데일리메디 \(AI·스마트병원\) · 12월 26일 06:30
 
 **「병원이 지켜볼 점」** 법안이 통과되면 비급여 가격 책정과 기준 초과 금액의 반환 절차에 직접 영향을 줄 수 있으므로, 국회 심의 경과를 확인할 필요가 있습니다.
 
-**태그**: `#Clinical Policy`, `#Hospital Administration`, `#Healthcare Policy`
+**태그**: `#의료 정책`, `#병원 행정`, `#보건의료 정책`
 
 ---
 
@@ -79,7 +79,7 @@ rss · 데일리메디 \(AI·스마트병원\) · 12월 26일 06:32
 
 **「아직 남은 검증」** 이번 수치는 연구 단계의 성능 평가 결과입니다. 연구팀은 한림대의료원 내 임상 실증을 통해 실제 판독시간 단축 효과와 진단 안전성을 검증할 계획입니다.
 
-**태그**: `#Medical AI`, `#Digital Health`, `#Diagnostics`, `#Hospital IT`
+**태그**: `#의료 AI`, `#디지털 헬스`, `#진단`, `#병원 IT`
 
 ---
 
@@ -94,7 +94,7 @@ rss · 데일리메디 \(AI·스마트병원\) · 12월 25일 15:42
 
 **「병원이 지켜볼 점」** 검증된 AI 항목이 바로 심사에 적용되고 이후 평가 업무에도 비슷한 협력체계가 구축될 예정이므로, 보험심사 부서는 어떤 항목이 AI 심사 대상이 되는지 확인할 필요가 있습니다.
 
-**태그**: `#Hospital Policy`, `#Digital Health`, `#Medical AI`, `#Healthcare Administration`
+**태그**: `#병원 정책`, `#디지털 헬스`, `#의료 AI`, `#보건의료 행정`
 
 ---
 
@@ -109,7 +109,7 @@ rss · 청년의사 \(산업\) · 12월 25일 06:36
 
 **「만성질환 및 소아 환자 검사 프로토콜 최적화」** 대학병원 영상의학과 및 임상 현장에서는 장기 추적 관찰이 필요한 만성질환 환자와 소아 환자의 검사 시 가돌리늄 노출량을 줄이면서도 진단 정확도를 유지할 수 있는 새로운 선택지로 활용할 수 있습니다.
 
-**태그**: `#Medical Imaging`, `#Clinical Policy`, `#Hospital Technology`
+**태그**: `#의료 영상`, `#의료 정책`, `#병원 기술`
 
 ---
 
@@ -124,7 +124,7 @@ rss · YouTube AI · 바이브코딩 · 12월 25일 21:00
 
 **「바로 써먹을 활용 포인트」** 클로드 코드 입력창에 `/doctor prompt-audit`을 입력하면 CLAUDE.md를 점검할 수 있습니다. 일을 맡길 때는 "코드를 짜기 전에, 완성됐는지 확인할 테스트부터 만들어 줘"라고 요청해 보세요.
 
-**태그**: `#Vibe Coding`, `#Claude Code`, `#AI Tools`, `#Coding`
+**태그**: `#바이브코딩`, `#Claude Code`, `#AI 도구`, `#코딩`
 
 ---
 
@@ -135,7 +135,7 @@ rss · YouTube AI · 바이브코딩 · 12월 25일 21:00
 
 rss · YouTube AI · 바이브코딩 · 12월 25일 16:33
 
-**태그**: `#Claude Code`, `#Vibe Coding`, `#Agent Skills`, `#AI Tools`
+**태그**: `#Claude Code`, `#바이브코딩`, `#에이전트 스킬`, `#AI 도구`
 
 ---
 
@@ -146,7 +146,7 @@ rss · YouTube AI · 바이브코딩 · 12월 25일 16:33
 
 rss · YouTube AI · 바이브코딩 · 12월 25일 19:46
 
-**태그**: `#Claude Code`, `#Vibe Coding`, `#AI Tools`, `#Agent Skills`
+**태그**: `#Claude Code`, `#바이브코딩`, `#AI 도구`, `#에이전트 스킬`
 
 ---
 
@@ -157,7 +157,7 @@ rss · YouTube AI · 바이브코딩 · 12월 25일 19:46
 
 rss · YouTube AI · 바이브코딩 · 12월 26일 06:33
 
-**태그**: `#AI Tools`, `#Game Development`, `#Workflow`, `#AI Agents`
+**태그**: `#AI 도구`, `#게임 개발`, `#워크플로우`, `#AI 에이전트`
 
 ---
 
@@ -174,7 +174,7 @@ github · khluu · 12월 25일 19:21
 
 **「사용자 영향」** 사용자는 이제 Hopper SM90에서 FlashAttention 4를 통한 FP8-KV 어텐션을 사용할 수 있으며, 특히 GLM-5.3-Flash 모델에서 최대 12%의 엔드투엔드\(E2E\) 처리량 향상을 경험할 수 있습니다.
 
-**태그**: `#Machine Learning`, `#Software Engineering`, `#Artificial Intelligence`, `#Open Source`
+**태그**: `#머신러닝`, `#소프트웨어 엔지니어링`, `#인공지능`, `#오픈소스`
 
 ---
 
@@ -189,7 +189,7 @@ rss · GeekNews · 12월 26일 10:30
 
 **「활용 및 영향」** 이 모델은 컴퓨터 그래픽스, AI 기반 애니메이션, 미디어 소프트웨어 개발 분야에서 고품질의 3D 인체 모델을 저비용으로 생성할 수 있는 환경을 제공합니다.
 
-**태그**: `#Artificial Intelligence`, `#Computer Graphics`, `#Open Source`, `#Machine Learning`
+**태그**: `#인공지능`, `#컴퓨터 그래픽스`, `#오픈소스`, `#머신러닝`
 
 ---
 
@@ -204,7 +204,7 @@ rss · GeekNews · 12월 26일 09:40
 
 **「성능 벤치마크 결과」** Basalt는 RTX 5090 단일 GPU에서 Qwen3.8-Flash-Next\(NVFP4\) 모델을 실행하는 테스트에서 llama.cpp\(39 tokens/sec\) 및 Infernix\(163 tokens/sec\)를 포함한 7개 엔진 중 가장 빠른 속도를 기록했으며, 일반 텍스트 생성 시 초당 180토큰을 달성했습니다.
 
-**태그**: `#Machine Learning`, `#Hardware`, `#Software Engineering`, `#Artificial Intelligence`
+**태그**: `#머신러닝`, `#하드웨어`, `#소프트웨어 엔지니어링`, `#인공지능`
 
 ---
 
@@ -219,7 +219,7 @@ rss · LWN.net · 12월 26일 02:18
 
 **「시스템 관리자 대응」** 시스템 관리자와 보안 엔지니어는 제공된 Python 스크립트를 사용하여 설치된 anacron 패키지의 취약 여부를 즉시 점검해야 합니다.
 
-**태그**: `#Cybersecurity`, `#Linux`, `#Debian`, `#Open Source`
+**태그**: `#사이버 보안`, `#Linux`, `#Debian`, `#오픈소스`
 
 ---
 
@@ -244,7 +244,7 @@ hackernews · azhenley · 12월 26일 05:05 · [토론 보기](https://news.ycom
 </ul>
 </details>
 
-**태그**: `#Compiler Design`, `#Ruby`, `#Software Engineering`, `#Programming Languages`
+**태그**: `#컴파일러 설계`, `#Ruby`, `#소프트웨어 엔지니어링`, `#프로그래밍 언어`
 
 ---
 
@@ -259,7 +259,7 @@ rss · GeekNews · 12월 26일 10:39
 
 **「개발 도구 및 플랫폼의 재편」** 개발자가 직접 코드를 작성하는 빈도가 줄어들면서, 화면 조작 없이 에이전트가 직접 제어하고 조작할 수 있는 애플리케이션과 그에 최적화된 도구들이 생존과 경쟁의 핵심이 될 것으로 보입니다.
 
-**태그**: `#Artificial Intelligence`, `#Software Engineering`, `#Software Development`, `#Productivity Tools`
+**태그**: `#인공지능`, `#소프트웨어 엔지니어링`, `#소프트웨어 개발`, `#생산성 도구`
 
 ---
 
@@ -274,7 +274,7 @@ rss · LWN.net · 12월 26일 02:25
 
 **「개발자 영향」** 개발자들은 이번 업데이트를 통해 더 낮은 메모리 점유율과 향상된 병렬 실행 성능을 활용할 수 있으며, 보안 측면에서 양자 내성 암호화 기능을 사용할 수 있게 됩니다.
 
-**태그**: `#Software Engineering`, `#Programming Languages`, `#Ruby`, `#Cryptography`
+**태그**: `#소프트웨어 엔지니어링`, `#프로그래밍 언어`, `#Ruby`, `#암호 기술`
 
 ---
 {% endraw %}

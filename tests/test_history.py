@@ -236,3 +236,21 @@ def test_archived_summary_drops_line_start_escapes(tmp_path):
     results = search(HistorySearchTool(tmp_path), "Atlas")
 
     assert "2026. Atlas ships.\n- faster" in results[0]["text"]
+
+
+def test_korean_search_ignores_particles_and_endings(tmp_path):
+    (tmp_path / "horizon-2026-04-01-ko.md").write_text(
+        story("비급여 가격 상한 법안 발의", "의료계가 법안의 철회를 촉구했습니다.", "https://example.com/bill",
+              extra="**태그**: `#의료 정책`")
+        + story("vLLM 새 버전 출시", "추론 속도를 개선했습니다.", "https://example.com/vllm"),
+        encoding="utf-8",
+    )
+    tool = HistorySearchTool(tmp_path)
+
+    def urls(query):
+        return [entry["url"] for entry in search(tool, query)]
+
+    assert urls("비급여 법안을") == ["https://example.com/bill"]
+    assert urls("의료 정책") == ["https://example.com/bill"]
+    assert urls("vLLM의 추론") == ["https://example.com/vllm"]
+    assert urls("로봇으로 했습니다") == []
