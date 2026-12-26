@@ -74,7 +74,7 @@ is_home: true
         </span>
       </div>
       <span class="domain-name">금융 · 빅테크</span>
-      <span class="domain-sources">{% if has_finance or latest == nil %}CNBC Finance{% else %}최신 브리핑에 선정된 기사 없음{% endif %}</span>
+      <span class="domain-sources">{% if has_finance or latest == nil %}CNBC Finance{% else %}선정된 기사 없음{% endif %}</span>
     </a>
   </div>
 </section>
