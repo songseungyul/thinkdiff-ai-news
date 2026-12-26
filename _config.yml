@@ -1,6 +1,6 @@
 theme: jekyll-theme-cayman
 title: ThinkDiff AI News
-description: AI가 매일 선별하고 맥락을 보강하는 테크·AI·금융 데일리 브리핑
+description: AI가 매일 선별하고 맥락을 보강하는 의료 AI · 테크 · 금융 데일리 브리핑
 baseurl: "/thinkdiff-ai-news" # the subpath of your site, e.g. /blog
 url: "https://songseungyul.github.io" # the base hostname & protocol for your site, e.g. http://example.com
 
