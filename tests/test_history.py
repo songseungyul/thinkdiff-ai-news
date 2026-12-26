@@ -318,3 +318,19 @@ def test_search_reads_the_blocks_of_a_story_without_a_main_summary(tmp_path, lan
 
     assert "Batches stalled." in text and "batches." in text
     assert not any(word in text for word in ("Heading", "Zephyr", "Quokka", "rss"))
+
+
+@pytest.mark.parametrize("sentence", ["Atlas moves batches. ", "배치를 나눕니다。"])
+def test_long_block_stories_keep_their_conclusion(tmp_path, sentence):
+    (tmp_path / "horizon-2026-04-01-ko.md").write_text(
+        "### [Atlas engineering](https://example.com/blog) ⭐️ 8.0/10\n\nrss · Example · 4월 1일 10:00\n\n"
+        f"**「배경」** Atlas stalled.\n\n**「방안」** {(sentence * 200).strip()}\n\n"
+        "**「핵심 요약」** Simple queues win.\n\n**태그**: `#Atlas`\n\n---\n",
+        encoding="utf-8",
+    )
+
+    text = search(HistorySearchTool(tmp_path), "Atlas")[0]["text"].split("Archived summary: ")[1]
+
+    assert 1000 - len(sentence) <= len(text) <= 1000  # drops less than a sentence too many
+    assert text.startswith("Atlas stalled. ")
+    assert text.endswith(f"{sentence.strip()} … Simple queues win.")

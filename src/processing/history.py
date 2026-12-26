@@ -31,6 +31,9 @@ _AFTER_BLOCKS = re.compile(r"^(?:<details>|\*\*[^*\n]+\*\*[:：])", re.MULTILINE
 # A block's bold lead-in, e.g. **「배경」** or **Background:**
 # (U+2069 ends a left-to-right title in a right-to-left digest).
 _BLOCK_LEAD = re.compile(r"^\*\*(?:「.*?」|[^*\n]*[:.?!؟؛…]\u2069?)\*\*\s*", re.MULTILINE)
+_SENTENCE_END = re.compile(r"[.!?؟…](?=\s)|[。！？]")
+_SUMMARY_CHARS = 500
+_BLOCKS_CHARS = 1000  # a whole story, not a summary of one
 _WORDS = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)*[+#]*|[\u3400-\u9fff]+|[\uac00-\ud7a3]+")
 _STOP_WORDS = set("a an and are as at be by for from in is it of on or the to was with".split())
 # Korean particles and verb endings, as the bigrams (or lone syllables) they produce.
@@ -57,17 +60,32 @@ def _tokenize(text: str) -> list[str]:
     return terms
 
 
-def _block_text(body: str) -> str:
-    """Return the content of a story that opens with its source line, not a summary.
+def _block_texts(body: str) -> list[str]:
+    """Return the block contents of a story that opens with its source line, not a summary.
 
     Profiles without a primary block, such as tech-blog, publish all of their
     content as titled blocks.
     """
     source_line = _SOURCE_LINE.match(body)
     if not source_line:
-        return ""
+        return []
     blocks = _AFTER_BLOCKS.split(body[source_line.end():], maxsplit=1)[0]
-    return " ".join(_BLOCK_LEAD.sub("", blocks).split())
+    texts = (" ".join(_plain_text(text).split()) for text in _BLOCK_LEAD.split(blocks))
+    return [text for text in texts if text]
+
+
+def _shorten_blocks(texts: list[str], limit: int = _BLOCKS_CHARS) -> str:
+    """Fit a story into the limit without losing its last block, the conclusion."""
+    full = " ".join(texts)
+    if len(full) <= limit:
+        return full
+    *earlier, last = texts
+    room = limit - len(last) - len(" … ")
+    if not earlier or room <= 0:
+        return last[:limit]
+    head = " ".join(earlier)[:room]
+    ends = [match.end() for match in _SENTENCE_END.finditer(head)]
+    return f"{head[:ends[-1]] if ends else head} … {last}"
 
 
 def _url_key(url: str) -> str:
@@ -110,15 +128,18 @@ def _read_entries(directory: Path) -> list[HistoryEntry]:
             # previous history callbacks, comments, and reference lists.
             # Without a main summary, the blocks are the story itself.
             if summary.startswith(("#", "<", "*")) or _SOURCE_LINE.match(summary):
-                summary = _block_text(body)
+                blocks = _block_texts(body)
+                summary, excerpt = " ".join(blocks), _shorten_blocks(blocks)
+            else:
+                summary = _plain_text(summary)
+                excerpt = summary[:_SUMMARY_CHARS]
             title, url = _plain_text(heading[1]), html.unescape(heading[2])
-            summary = _plain_text(summary)
             if is_headline_only_note(summary):
                 # Given only an earlier headline, the model guesses what the story said.
                 continue
             tags = " ".join(_TAGS.findall(body))
             terms = Counter(_tokenize(f"{title} {title} {summary} {tags}"))
-            entries.append(HistoryEntry(title, url, summary, digest_date, path.name, terms))
+            entries.append(HistoryEntry(title, url, excerpt, digest_date, path.name, terms))
     return entries
 
 
@@ -200,7 +221,7 @@ class HistorySearchTool:
                 "text": (
                     f"Horizon archive: {entry.filename}. "
                     "Date is the digest date, not a verified event date.\n"
-                    f"Archived summary: {entry.summary[:500] or entry.title}"
+                    f"Archived summary: {entry.summary or entry.title}"
                 ),
             })
             if len(results) == 3:
