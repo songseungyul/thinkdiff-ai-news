@@ -132,6 +132,7 @@ source configuration.
 
 - `category` — optional tag for grouping (e.g., `"programming"`, `"microblog"`)
 - `content_extractor` — optional name of an extractor defined in `extractors` config; when set, the full article text replaces the feed-provided excerpt (see [Extractors](extractors.md))
+- `timezone` — optional IANA time zone (e.g., `"Asia/Seoul"`) for feeds whose dates omit one. Without it such dates are read as UTC, which can shift entries into the wrong day's digest. Dates that name a zone are unaffected.
 
 **Extracted data**: title, URL, author, content (from `summary`/`description`/`content` fields, or full article text if an extractor is configured), feed name, category, and entry tags.
 
