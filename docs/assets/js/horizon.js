@@ -1,7 +1,19 @@
 (function () {
   'use strict';
 
-  /** Replace ⭐️ N/10 with a colored badge in h2, h3, and li elements */
+  /** Light / Dark theme toggle */
+  function setupThemeToggle() {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      var next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('td-theme', next); } catch (e) {}
+    });
+  }
+
+  /** Replace ⭐️ N/10 with a modern tinted score pill */
   function processScoreBadges() {
     var scoreRe = /⭐️\s*(\d+(?:\.\d+)?)\/10/;
     var targets = document.querySelectorAll('.main-content h2, .main-content h3, .main-content li');
@@ -21,120 +33,86 @@
     });
   }
 
-  /** Add semantic classes to tag lines, source lines, and background paragraphs */
+  /** Wrap each briefing item (anchor + h3 + paragraphs until next hr/h2/anchor) into a clean card */
+  function wrapNewsCards() {
+    var main = document.querySelector('.main-content.is-post');
+    if (!main) return;
+
+    var anchors = Array.prototype.slice.call(main.querySelectorAll('a[id^="item-"]'));
+    anchors.forEach(function (anchor) {
+      // Kramdown may wrap <a id="..."> inside a <p> tag
+      var startEl = anchor.parentElement && anchor.parentElement.tagName === 'P' && anchor.parentElement.children.length === 1
+        ? anchor.parentElement
+        : anchor;
+
+      if (!startEl || startEl.parentElement !== main) return;
+
+      var card = document.createElement('article');
+      card.className = 'news-card';
+      card.id = anchor.id;
+
+      var nodes = [];
+      var cursor = startEl.nextElementSibling;
+      while (cursor) {
+        var tag = cursor.tagName;
+        if (tag === 'HR') {
+          var hrToRemove = cursor;
+          cursor = cursor.nextElementSibling;
+          hrToRemove.remove();
+          break;
+        }
+        if (tag === 'H2') break;
+        if (cursor.querySelector && cursor.querySelector('a[id^="item-"]')) break;
+        if (tag === 'A' && cursor.id && cursor.id.indexOf('item-') === 0) break;
+        nodes.push(cursor);
+        cursor = cursor.nextElementSibling;
+      }
+
+      if (nodes.length === 0) return;
+
+      main.insertBefore(card, startEl);
+      startEl.remove();
+      nodes.forEach(function (n) {
+        card.appendChild(n);
+      });
+    });
+  }
+
+  /** Add semantic classes to source lines, context blocks, and tag lines */
   function markSemanticElements() {
     var paragraphs = document.querySelectorAll('.main-content p');
     paragraphs.forEach(function (p) {
       var text = p.textContent.trim();
 
-      // Tag line: starts with Tags, 标签 or الوسوم (bold prefix rendered by Markdown)
-      if (/^(Tags|标签|الوسوم)\s*:/.test(text)) {
+      if (/^(Tags|태그|标签|الوسوم)\s*:/.test(text)) {
         p.classList.add('tag-line');
         return;
       }
 
-      // Source line: pattern like "source · site · date"
-      if (/^(rss|reddit|github|hackernews|hn|telegram)\s*·/i.test(text)) {
+      if (/^(rss|reddit|github|hackernews|hn|telegram|openbb|gdelt|google_news|twitter)\s*·/i.test(text)) {
         p.classList.add('source-line');
         return;
       }
+
+      if (/^「[^」]+」/.test(text)) {
+        p.classList.add('context-block');
+      }
     });
-  }
 
-  /** Set up language toggle only when multiple language sections exist */
-  function setupLanguageToggle() {
-    var zhSection = document.getElementById('lang-zh');
-    var enSection = document.getElementById('lang-en');
-    var koSection = document.getElementById('lang-ko');
-
-    // Single-language Korean site: no need to show EN/中文 toggle
-    if (koSection && !zhSection && !enSection) {
-      koSection.classList.remove('hidden');
-      return;
-    }
-
-    // Article page ending in -ko: keep single-language clean
-    var path = window.location.pathname.replace(/\/$/, '');
-    if (/-ko(?:\.html)?$/.test(path) && !zhSection && !enSection) {
-      return;
-    }
-
-    // Create toggle buttons for multi-language sites
-    var toggle = document.createElement('div');
-    toggle.className = 'lang-toggle';
-
-    var btnEn = document.createElement('button');
-    btnEn.textContent = 'EN';
-    btnEn.type = 'button';
-
-    var btnZh = document.createElement('button');
-    btnZh.textContent = '中文';
-    btnZh.type = 'button';
-
-    toggle.appendChild(btnEn);
-    toggle.appendChild(btnZh);
-
-    document.body.insertBefore(toggle, document.body.firstChild);
-
-    var saved = null;
-    try { saved = localStorage.getItem('horizon-lang'); } catch (e) { /* noop */ }
-    var currentLang = saved === 'en' ? 'en' : 'zh';
-
-    function updateButtons(lang) {
-      if (lang === 'en') {
-        btnEn.classList.add('active');
-        btnZh.classList.remove('active');
-      } else {
-        btnZh.classList.add('active');
-        btnEn.classList.remove('active');
+    // Localize the default Horizon English summary callout cleanly if present
+    var firstQuote = document.querySelector('.main-content.is-post > blockquote:first-of-type p');
+    if (firstQuote) {
+      var m = firstQuote.textContent.trim().match(/^From (\d+) items, (\d+) important content pieces were selected$/);
+      if (m) {
+        firstQuote.textContent = '총 ' + m[1] + '건의 소식 중 핵심 ' + m[2] + '건을 엄선했습니다.';
       }
-    }
-
-    function showSection(lang) {
-      if (!zhSection || !enSection) return;
-      if (lang === 'en') {
-        enSection.classList.remove('hidden');
-        zhSection.classList.add('hidden');
-      } else {
-        zhSection.classList.remove('hidden');
-        enSection.classList.add('hidden');
-      }
-    }
-
-    function switchArticleLang(lang) {
-      var p = window.location.pathname;
-      var target = null;
-      if (lang === 'en' && /-zh(?:\.html)?$/.test(p.replace(/\/$/, ''))) {
-        target = p.replace(/-zh(\.html)?$/, '-en$1').replace(/-zh\/$/, '-en/');
-      } else if (lang === 'zh' && /-en(?:\.html)?$/.test(p.replace(/\/$/, ''))) {
-        target = p.replace(/-en(\.html)?$/, '-zh$1').replace(/-en\/$/, '-zh/');
-      }
-      if (target) window.location.href = target;
-    }
-
-    function setLang(lang) {
-      currentLang = lang;
-      updateButtons(lang);
-      try { localStorage.setItem('horizon-lang', lang); } catch (e) { /* noop */ }
-      if (zhSection && enSection) {
-        showSection(lang);
-      } else {
-        switchArticleLang(lang);
-      }
-    }
-
-    btnEn.addEventListener('click', function () { setLang('en'); });
-    btnZh.addEventListener('click', function () { setLang('zh'); });
-
-    updateButtons(currentLang);
-    if (zhSection && enSection) {
-      showSection(currentLang);
     }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    setupThemeToggle();
+    wrapNewsCards();
     processScoreBadges();
     markSemanticElements();
-    setupLanguageToggle();
   });
 })();
