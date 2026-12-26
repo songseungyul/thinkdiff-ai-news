@@ -33,7 +33,7 @@
       {
         "id": "background",
         "type": "section",
-        "tools": []
+        "tools": ["history_search"]
       },
       {
         "id": "impact",

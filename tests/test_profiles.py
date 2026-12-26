@@ -177,8 +177,9 @@ def test_profiles_spell_a_shared_topic_the_same_way():
     assert spellings and all(len(values) == 1 for values in spellings.values())
 
 
-def test_medical_background_can_cite_earlier_briefings():
-    profile = ProfileRegistry.load(PROFILES_DIR, "tech-news").get("medical-ai")
+@pytest.mark.parametrize("profile_id", ["medical-ai", "ai-practical"])
+def test_background_can_cite_earlier_briefings(profile_id):
+    profile = ProfileRegistry.load(PROFILES_DIR, "tech-news").get(profile_id)
     tools = {block.id: block.tools for block in profile.definition.enrichment.blocks}
     assert tools == {"summary": [], "background": ["history_search"], "impact": []}
     assert 'always set `"source_refs": []`' not in profile.enrichment_prompt
