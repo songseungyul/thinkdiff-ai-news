@@ -9,11 +9,14 @@ is_home: true
 {% assign finance_anchor = 'id="item-finance-news-1"' %}
 {% assign has_finance = false %}
 {% if latest.content contains finance_anchor %}{% assign has_finance = true %}{% endif %}
+{% assign developer_anchor = 'id="item-developer-path-1"' %}
+{% assign has_developer = false %}
+{% if latest.content contains developer_anchor %}{% assign has_developer = true %}{% endif %}
 
 <section class="home-masthead">
   <div class="home-intro-row">
     <div>
-      <p class="editorial-kicker">매일 읽는 AI · 의료 소식</p>
+      <p class="editorial-kicker">매일 읽는 병원 IT · AI 소식</p>
       <p class="home-subtitle">{{ site.description }}</p>
     </div>
     {% if latest %}
@@ -32,8 +35,8 @@ is_home: true
         </span>
         <span class="domain-badge">병원</span>
       </div>
-      <span class="domain-name">의료 AI · 헬스케어</span>
-      <span class="domain-sources">데일리메디 · 청년의사 · 메디게이트 · STAT</span>
+      <span class="domain-name">병원 IT · 의료 AI</span>
+      <span class="domain-sources">병원 전산 · 보안 · 의료 AI · 제도</span>
     </a>
 
     <a class="domain-tile is-practical" href="{% if latest %}{{ latest.url | relative_url }}#item-ai-practical-1{% else %}#archive{% endif %}">
@@ -41,10 +44,20 @@ is_home: true
         <span class="domain-icon is-prac" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </span>
-        <span class="domain-badge is-prac">신규</span>
       </div>
       <span class="domain-name">AI 활용 · 바이브코딩</span>
       <span class="domain-sources">YouTube · X 요약 · 영상/PPT · 스킬</span>
+    </a>
+
+    <a class="domain-tile" href="{% if has_developer %}{{ latest.url | relative_url }}#item-developer-path-1{% else %}#archive{% endif %}">
+      <div class="domain-tile-top">
+        <span class="domain-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </span>
+        <span class="domain-badge">신규</span>
+      </div>
+      <span class="domain-name">개발자의 길 · AI 시대</span>
+      <span class="domain-sources">{% if has_developer or latest == nil %}요즘IT · LeadDev · Kent Beck{% else %}선정된 기사 없음{% endif %}</span>
     </a>
 
     <a class="domain-tile" href="{% if latest %}{{ latest.url | relative_url }}#item-tech-news-1{% else %}#archive{% endif %}">
@@ -94,7 +107,7 @@ is_home: true
         <a class="digest-row" href="{{ post.url | relative_url }}">
           <span class="digest-date">{{ post.date | date: "%Y.%m.%d" }}</span>
           <span class="digest-main">
-            <span class="digest-title">{{ post.date | date: "%Y년 %m월 %d일" }} 데일리 의료 AI · 바이브코딩 · 테크 브리핑</span>
+            <span class="digest-title">{{ post.date | date: "%Y년 %m월 %d일" }} 데일리 병원 IT · 바이브코딩 · 테크 브리핑</span>
           </span>
           <span class="digest-pill">KO</span>
         </a>

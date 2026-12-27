@@ -428,7 +428,15 @@ where different treatments of the same subject should remain separate:
 
 `topic_dedup` defaults to `true` when it or the profile's settings are omitted.
 
-Topic deduplication runs within each resolved profile. Disabling it does not
+Topic deduplication first runs within each resolved profile. The stories that
+quotas then select are compared once more across profiles: when two sections
+carry the same story, it stays in the section listed first in
+`digest.profile_order` (or with the higher score when no order is set), and the
+next story of the other section takes the free slot. Each pair is confirmed
+separately, so different stories on the same subject are kept. Profiles with
+`topic_dedup: false` are left out of this comparison.
+
+Disabling it does not
 disable the orchestrator's earlier URL deduplication: items with the same
 normalized URL and requested profile or candidate list are still merged before
 analysis. Different requested routes stay separate at that stage; individual
