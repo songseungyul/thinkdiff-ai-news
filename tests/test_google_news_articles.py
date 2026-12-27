@@ -20,6 +20,7 @@ from src.models import (
     ClassificationResult, ContentAnalysis, ContentItem, ProcessingResult, SourceType,
 )
 from src.processing import ProfileRegistry
+from src.processing.deduplication import merge_content
 
 LINK = "https://news.google.com/rss/articles/CBMi-abc_1?oc=5"
 ARTICLE = "https://publisher.example/news?a=1&wr_id=2"
@@ -143,6 +144,24 @@ def test_articles_replace_headlines_and_unreadable_ones_are_marked(monkeypatch) 
         False, False, True, True, False,
     ]
     assert other.content == "headline"
+
+
+@pytest.mark.parametrize("text,url,headline_only", [
+    ("Full story. " * 20, "https://example.com/story", False),
+    ("Teaser", "https://example.com/story", True),
+    ("Google News stub. " * 20, LINK, True),
+])
+def test_an_unreadable_headline_keeps_the_article_of_a_merged_duplicate(
+    monkeypatch, text, url, headline_only
+) -> None:
+    item, duplicate = make_item("unresolved"), make_item("copy", url)
+    duplicate.content = text
+    merge_content(item, duplicate)
+
+    read(monkeypatch, [item], {"unresolved": (None, None)})
+
+    assert item.metadata.get(google_news.HEADLINE_ONLY_KEY, False) is headline_only
+    assert text.strip() in item.content
 
 
 def test_rate_limit_stops_further_lookups(monkeypatch) -> None:

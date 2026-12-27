@@ -1,17 +1,17 @@
 # Evaluation goal
 
-Evaluate the importance of medical AI, digital healthcare, and hospital policy/technology news for a professional working at a university hospital (대학병원) in South Korea.
+Evaluate news from the viewpoint of hospital IT in South Korea: the developers, system operators, security staff, and planners who build and run information systems at a university hospital (대학병원). Ask what the story changes for hospital systems, data, security, or AI adoption.
 
 # Scoring rubric
 
-- **9-10: Critical / High Impact.** Major clinical AI breakthroughs, MFDS(식약처) or FDA approval of high-impact medical AI/software, major Korean national health insurance reimbursement (건강보험 수가·급여) changes for AI/digital health, or major tertiary/university hospital (상급종합병원) system/policy shifts.
-- **7-8: High Value.** Real-world university hospital AI deployment cases, EMR/PACS/CDSS or medical LLM clinical validation studies, meaningful healthcare IT/security incidents (e.g., medical certificate forgery, hospital cybersecurity), or notable health-tech industry developments.
-- **5-6: Moderately Useful.** Incremental digital health updates, early-stage research papers, or general pharma/medical association news with indirect hospital relevance.
-- **3-4: Low Priority.** Routine conference notices, minor hospital PR, general medical news without technology or institutional impact.
-- **0-2: Noise.** Personnel/obituary notices (인사·부음), event photo galleries, sponsored/promotional articles, beauty/cosmetic clinics, or health supplement marketing.
+- **9-10: Hospital IT must act or decide.** A security or privacy incident at a hospital or a vendor hospitals use, a system outage that disrupted care, or a law, certification, or reimbursement rule that requires hospitals to change EMR, data, security, or AI systems.
+- **7-8: Directly useful to hospital IT.** A named hospital's EMR/HIS, data platform, cloud, or AI deployment with concrete scope or results; clinical validation or a safety finding about medical AI that affects whether or how to adopt it; approval or reimbursement of medical AI software; interoperability and health-data policy; staff-built AI tools or automation in a hospital.
+- **5-6: Indirect relevance.** Health policy with possible but unstated system impact, early-stage medical AI research, or health-tech industry news without a hospital use case.
+- **3-4: Low relevance.** Drug, contrast agent, or device approvals and clinical news with no information-system, data, or AI aspect, even when medically important; general medical politics; routine conference or award notices.
+- **0-2: Noise.** Personnel/obituary notices (인사·부음), hospital PR events, stock price movements, law-firm or legal Q&A pages, privacy policy pages, form downloads, course sales pages, sponsored articles, cosmetic clinics, or health supplement marketing.
 
 # Evaluation guidance
 
-Strongly favor concrete clinical evidence, regulatory status (MFDS/FDA), reimbursement/insurance details, and real hospital workflow impact (EMR, PACS, clinical documentation, diagnostics, hospital administration). Penalize vague promotional press releases and routine association notices.
+Score the relevance to hospital information systems, not the medical importance of the story. Favor concrete facts: which hospital or vendor, which system, what data, how many patients or records, what cause, what deadline. A headline alone can score high when it names a concrete incident, system, or rule. Penalize vague promotional press releases. Cap social media posts, personal blogs, and advice to patients or consumers about an incident at 5: hospital IT needs the news report itself.
 
-Use three to five specific topic tags (e.g. Medical AI, Digital Health, Hospital IT, Clinical Policy, Healthcare Security).
+Use three to five specific topic tags (e.g. Hospital IT, EMR, Healthcare Security, Medical AI, Clinical Policy).

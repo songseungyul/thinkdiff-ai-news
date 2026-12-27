@@ -1,0 +1,45 @@
+{
+  "id": "developer-path",
+  "name": "Developer's Path in the AI Era",
+  "display_names": {
+    "ko": "개발자의 길 · AI 시대",
+    "en": "Developer's Path in the AI Era",
+    "zh": "AI 时代的开发者之路"
+  },
+  "tags": {
+    "ko": [
+      "개발자 역할", "커리어", "시니어 개발자", "주니어 개발자", "채용", "역량 변화", "학습", "바이브코딩",
+      "AI 코딩", "AI 에이전트", "코드 리뷰", "검증과 테스트", "설계", "유지보수", "코드 품질", "생산성",
+      "도메인 지식", "팀 문화", "리더십", "책임과 윤리", "번아웃", "일하는 방식"
+    ]
+  },
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "content": {
+    "analysis_max_chars": 10000,
+    "enrichment_max_chars": 20000,
+    "sampling": "head-middle-tail"
+  },
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary",
+        "type": "section",
+        "tools": [],
+        "primary": true
+      },
+      {
+        "id": "background",
+        "type": "section",
+        "tools": ["history_search"]
+      },
+      {
+        "id": "practice",
+        "type": "section",
+        "tools": [],
+        "optional": true
+      }
+    ]
+  }
+}

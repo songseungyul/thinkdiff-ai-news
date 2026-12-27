@@ -27,6 +27,8 @@ logger = logging.getLogger(__name__)
 GOOGLE_NEWS_HOST = "news.google.com"
 # Set on items whose article could not be read; enrichment must not elaborate on them.
 HEADLINE_ONLY_KEY = "headline_only"
+# Set on Google News items that took over the text of a duplicate from another source.
+MERGED_ARTICLE_KEY = "merged_article"
 # Shorter text is an error page or a bare tag list, not something to summarize.
 MIN_ARTICLE_CHARS = 100
 _BATCH_URL = f"https://{GOOGLE_NEWS_HOST}/_/DotsSplashUi/data/batchexecute"
@@ -118,7 +120,8 @@ async def read_google_news_articles(
     """Replace Google News headlines with their articles, in place.
 
     An item keeps its publisher URL even if the article is unreadable. Items
-    left without an article are marked with HEADLINE_ONLY_KEY.
+    left without an article are marked with HEADLINE_ONLY_KEY, unless a merged
+    duplicate already supplied one.
 
     Returns:
         How many articles were read, and how many items linked to Google News.
@@ -139,6 +142,6 @@ async def read_google_news_articles(
         if text:
             item.content = text
             read += 1
-        else:
+        elif not item.metadata.get(MERGED_ARTICLE_KEY):
             item.metadata[HEADLINE_ONLY_KEY] = True
     return read, len(pending)

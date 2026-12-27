@@ -1,4 +1,5 @@
 import asyncio
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ from pydantic import ValidationError
 from rich.console import Console
 
 from src.ai.enricher import EnrichmentBatchResult
+from src.ai.prompting.deduplication import SAME_STORY_SYSTEM
 from src.models import (
     AIConfig,
     CategoryGroupConfig,
@@ -29,6 +31,9 @@ from src.orchestrator import HorizonOrchestrator
 from src.processing import ProfileRegistry
 from src.scrapers.collector import FetchReport, SourceFetchOutcome
 from src.scrapers.twitter import TwitterScraper
+
+
+NO_DUPLICATES = '{"duplicates": []}'
 
 
 def make_item(
@@ -254,7 +259,7 @@ def test_topic_dedup_keeps_interleaved_score_ties_before_max_items() -> None:
 def test_topic_merge_preserves_order_and_same_id_in_another_profile() -> None:
     orchestrator = make_orchestrator(DigestConfig())
     orchestrator.ai_client = AsyncMock()
-    orchestrator.ai_client.complete.return_value = '{"duplicates": [[0, 1]]}'
+    orchestrator.ai_client.complete.side_effect = ['{"duplicates": [[0, 1]]}', NO_DUPLICATES]
     primary = make_item("A1", 9, None)
     finance = make_item("shared", 9, None, resolved_profile="finance-news")
     duplicate = make_item("shared", 9, None)
@@ -271,10 +276,10 @@ def test_topic_merge_preserves_order_and_same_id_in_another_profile() -> None:
     assert "extra context" in primary.content
 
 
-def test_selection_deduplicates_only_within_resolved_profiles() -> None:
+def test_selection_deduplicates_each_profile_before_comparing_sections() -> None:
     orchestrator = make_orchestrator(DigestConfig())
     orchestrator.ai_client = AsyncMock()
-    orchestrator.ai_client.complete.return_value = '{"duplicates": [[0, 1]]}'
+    orchestrator.ai_client.complete.side_effect = ['{"duplicates": [[0, 1]]}'] * 2 + [NO_DUPLICATES]
     items = [
         make_item("tech", 9, None),
         make_item("finance", 10, None, resolved_profile="finance-news"),
@@ -291,7 +296,100 @@ def test_selection_deduplicates_only_within_resolved_profiles() -> None:
     assert result.threshold_count == 6
     assert result.topic_dedup_removed == 2
     assert result.topic_dedup_count == result.eligible_count == 4
-    assert orchestrator.ai_client.complete.await_count == 2
+    assert orchestrator.ai_client.complete.await_count == 3
+
+
+def select_across_profiles(items, answers, **digest):
+    """Select items whose groups and pair checks the model answers from the given dict."""
+    orchestrator = make_orchestrator(DigestConfig(**digest))
+    calls = []
+
+    async def complete(system: str, user: str) -> str:
+        titles = [item.title for item in items if f"] {item.title}\n" in user]
+        if system == SAME_STORY_SYSTEM:
+            calls.append(set(titles))
+            return json.dumps({"same_story": set(titles) in answers["same"]})
+        shown = sorted(titles, key=lambda title: user.index(f"] {title}\n"))
+        groups = [[shown.index(title) for title in group if title in shown] for group in answers["groups"]]
+        return json.dumps({"duplicates": groups if len({
+            item.processing.classification.profile for item in items if item.title in titles
+        }) > 1 else []})
+
+    orchestrator.ai_client = SimpleNamespace(complete=complete)
+    return asyncio.run(orchestrator.select_digest_items(items, log=False)), calls
+
+
+def test_a_story_stays_in_the_section_listed_first_and_frees_the_other_slot() -> None:
+    items = [
+        make_item("tech-copy", 9, "tech"),
+        make_item("finance-story", 8, "finance", resolved_profile="finance-news"),
+        make_item("tech-next", 7.5, "tech"),
+    ]
+    items[0].content = "details only this outlet has"
+
+    result, _ = select_across_profiles(
+        items, {"groups": [["tech-copy", "finance-story"]], "same": [{"tech-copy", "finance-story"}]},
+        profile_order=["finance-news", "tech-news"],
+        category_groups={"tech": CategoryGroupConfig(limit=1, categories=["tech"])},
+    )
+
+    assert [item.id for item in result.items] == ["finance-story", "tech-next"]
+    assert "details only this outlet has" in result.items[0].content
+    assert result.topic_dedup_removed == result.cross_profile_removed == 1
+    assert result.balanced_digest_removed == 0
+
+
+def test_without_a_section_order_the_higher_score_keeps_the_story() -> None:
+    items = [make_item("tech", 8, None), make_item("finance", 9, None, resolved_profile="finance-news")]
+    result, _ = select_across_profiles(items, {"groups": [["tech", "finance"]], "same": [{"tech", "finance"}]})
+
+    assert [item.id for item in result.items] == ["finance"]
+
+
+def test_grouped_stories_on_one_subject_stay_unless_confirmed_as_the_same() -> None:
+    items = [
+        make_item("tech-a", 9, None),
+        make_item("tech-b", 8.5, None),
+        make_item("finance", 8, None, resolved_profile="finance-news"),
+    ]
+    result, calls = select_across_profiles(items, {"groups": [["tech-a", "tech-b", "finance"]], "same": []})
+
+    assert result.items == items
+    # Stories of one section were already compared with each other.
+    assert sorted(map(sorted, calls)) == [["finance", "tech-a"], ["finance", "tech-b"]]
+
+
+def test_a_copy_is_kept_when_quotas_leave_the_other_section_out() -> None:
+    items = [
+        make_item("finance-top", 9, "finance", resolved_profile="finance-news"),
+        make_item("tech-copy", 8, "tech"),
+        make_item("finance-story", 7.5, "finance", resolved_profile="finance-news"),
+    ]
+    result, calls = select_across_profiles(
+        items, {"groups": [["tech-copy", "finance-story"]], "same": [{"tech-copy", "finance-story"}]},
+        profile_order=["finance-news", "tech-news"],
+        category_groups={"finance": CategoryGroupConfig(limit=1, categories=["finance"])},
+    )
+
+    assert [item.id for item in result.items] == ["finance-top", "tech-copy"]
+    assert calls == [] and result.cross_profile_removed == 0
+
+
+def test_profiles_without_topic_dedup_are_not_compared_across_sections() -> None:
+    items = [make_item("news", 9, None), make_item("blog", 8, None, profile="tech-blog")]
+    result, calls = select_across_profiles(items, {"groups": [["news", "blog"]], "same": [{"news", "blog"}]})
+
+    assert result.items == items and calls == []
+
+
+@pytest.mark.parametrize("response", [RuntimeError("timeout"), "invalid", '{"same_story": "yes"}'])
+def test_an_unusable_pair_check_keeps_both_stories(response) -> None:
+    orchestrator = make_orchestrator(DigestConfig())
+    orchestrator.ai_client = AsyncMock()
+    orchestrator.ai_client.complete.side_effect = ['{"duplicates": [[0, 1]]}', response]
+    items = [make_item("tech", 9, None), make_item("finance", 8, None, resolved_profile="finance-news")]
+
+    assert asyncio.run(orchestrator.select_digest_items(items, log=False)).items == items
 
 
 def test_runtime_threshold_override_takes_priority() -> None:
@@ -349,6 +447,7 @@ def test_publisher_completes_profile_order_without_changing_config() -> None:
         "tech-blog",
         "ai-creator",
         "ai-practical",
+        "developer-path",
         "finance-news",
         "flightsim-news",
         "medical-ai",

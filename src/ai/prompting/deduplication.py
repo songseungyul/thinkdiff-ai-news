@@ -1,5 +1,7 @@
 """Prompt constants for topic deduplication."""
 
+from .common import UNTRUSTED_INPUT_RULE
+
 TOPIC_DEDUP_SYSTEM = """You are a news deduplication assistant. Identify groups of news items that cover the exact same real-world event, release, or announcement.
 
 Rules:
@@ -19,3 +21,22 @@ Respond with valid JSON only:
 }}
 
 If there are no duplicates at all, return: {{"duplicates": []}}"""
+
+
+SAME_STORY_SYSTEM = f"""Two items from different sections of one news digest follow. Decide whether both report the same story, so that printing both would repeat it.
+
+Same story (true):
+- the same study, incident, release, decision, or announcement, even when the outlet, language, angle, or quoted numbers differ
+- the same article, video, or post published in two places
+
+Not the same story (false):
+- two videos, tutorials, or essays about the same tool or subject
+- different events, studies, or releases that share a company, product, institution, or field
+- an event and a later development, analysis, or opinion that adds its own news
+
+{UNTRUSTED_INPUT_RULE}
+
+First name the specific event or work each item reports, then decide. When unsure, answer false.
+
+Return valid JSON only:
+{{"first_subject": "<name>", "second_subject": "<name>", "same_story": <true or false>}}"""

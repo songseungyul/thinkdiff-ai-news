@@ -1,15 +1,15 @@
 {
   "id": "medical-ai",
-  "name": "Medical AI & Healthcare",
+  "name": "Hospital IT & Medical AI",
   "display_names": {
-    "ko": "의료 AI · 헬스케어",
-    "en": "Medical AI & Healthcare",
-    "zh": "医疗 AI 与健康科技"
+    "ko": "병원 IT · 의료 AI",
+    "en": "Hospital IT & Medical AI",
+    "zh": "医院 IT 与医疗 AI"
   },
   "tags": {
     "ko": [
       "의료 AI", "의료 영상", "병리", "진단 보조", "임상 연구", "신약 개발", "의약품", "의료기기", "디지털 치료기기",
-      "원격의료", "디지털 헬스", "의료 데이터", "의료 보안", "병원 IT", "병원 행정", "의료 정책", "건강보험 수가",
+      "원격의료", "디지털 헬스", "의료 데이터", "의료 보안", "개인정보 보호", "병원 IT", "EMR", "병원 행정", "의료 정책", "건강보험 수가",
       "인허가", "의료 인력", "의료 산업"
     ]
   },

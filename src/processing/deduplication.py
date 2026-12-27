@@ -5,7 +5,12 @@ from collections import defaultdict
 from collections.abc import Callable
 from urllib.parse import unquote_plus, urlsplit
 
-from ..extractors.google_news import is_google_news_article
+from ..extractors.google_news import (
+    HEADLINE_ONLY_KEY,
+    MERGED_ARTICLE_KEY,
+    MIN_ARTICLE_CHARS,
+    is_google_news_article,
+)
 from ..models import ContentItem
 from ..scrapers.base import URL_IS_FALLBACK_KEY
 from .content import comment_identity
@@ -63,6 +68,16 @@ def merge_content(primary: ContentItem, dup: ContentItem) -> None:
         header = f"--- From {dup.source_type.value} ---"
         main = f"{main}\n\n{header}\n{dup_main}" if main else f"{header}\n{dup_main}"
     primary.content = main or None
+
+    dup_has_article = (
+        len(dup_main) >= MIN_ARTICLE_CHARS
+        and not is_google_news_article(str(dup.url))
+        and not dup.metadata.get(HEADLINE_ONLY_KEY)
+    )
+    if dup_has_article and is_google_news_article(str(primary.url)):
+        primary.metadata[MERGED_ARTICLE_KEY] = True
+    if dup_has_article:
+        primary.metadata.pop(HEADLINE_ONLY_KEY, None)
 
     seen = {comment_identity(comment) for comment in primary.comments}
     for comment in dup.comments:
@@ -154,7 +169,7 @@ def format_topic_items(items: list[ContentItem]) -> str:
     return "\n\n".join(lines)
 
 
-def _topic_clusters(groups: object, size: int) -> list[list[int]]:
+def topic_clusters(groups: object, size: int) -> list[list[int]]:
     """Discard invalid indices and join overlapping groups transitively."""
     if not isinstance(groups, list):
         return []
@@ -195,7 +210,7 @@ def merge_topic_groups(
 ) -> list[ContentItem]:
     """Merge into the highest-scored item in place; ties keep the earlier item."""
     dropped: set[int] = set()
-    for members in _topic_clusters(groups, len(items)):
+    for members in topic_clusters(groups, len(items)):
         primary_idx = max(members, key=lambda idx: score_of(items[idx], float("-inf")))
         primary = items[primary_idx]
         for dup_idx in members:
